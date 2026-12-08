@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/twins",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/twins/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
