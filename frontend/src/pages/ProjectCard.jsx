@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { brandText } from '../site/catalog';
 import {
   ArrowUpRight,
   BookOpen,
@@ -53,7 +54,7 @@ export default function ProjectCard({ project, categoryDefinitions = [] }) {
       <article className='project-card'>
         <div className={`project-visual project-visual-${category}`}>
           {primaryImage ? (
-            <img src={primaryImage} alt={`${project.title} preview`} loading='lazy' />
+            <img src={primaryImage} alt={`${brandText(project.title)} preview`} loading='lazy' />
           ) : (
             <div className='project-placeholder' aria-hidden='true'>
               <CategoryIcon size={42} />
@@ -61,26 +62,27 @@ export default function ProjectCard({ project, categoryDefinitions = [] }) {
             </div>
           )}
           <div className='project-visual-shade' />
-          <span className='category-badge'><CategoryIcon size={14} /> {definition?.label || project.project_type || 'Project'}</span>
+          <span className='category-badge'><CategoryIcon size={14} /> {definition?.label || brandText(project.project_type) || 'Project'}</span>
           {screenshots.length > 1 && <span className='image-count'><ImageIcon size={13} /> {screenshots.length}</span>}
         </div>
 
         <div className='project-card-body'>
           <div className='project-title-row'>
             <div>
-              {project.project_type && <span className='project-type'>{project.project_type}</span>}
-              <h3>{project.title}</h3>
+              {project.project_type && <span className='project-type'>{brandText(project.project_type)}</span>}
+              <h3>{brandText(project.title)}</h3>
+              {project.status && <span className="catalog-status">{brandText(project.status)}</span>}
             </div>
-            <button className='details-icon-button' type='button' onClick={() => setDetailsOpen(true)} aria-label={`View details for ${project.title}`}>
+            <button className='details-icon-button' type='button' onClick={() => setDetailsOpen(true)} aria-label={`View details for ${brandText(project.title)}`}>
               <ArrowUpRight size={19} />
             </button>
           </div>
 
-          <p className='project-description'>{project.description}</p>
+          <p className='project-description'>{brandText(project.description)}</p>
 
           {(techStack.length > 0 || tags.length > 0) && (
             <div className='tag-list'>
-              {[...techStack, ...tags].slice(0, 5).map((tag, index) => <span key={`${tag}-${index}`}>{tag}</span>)}
+              {[...techStack, ...tags].slice(0, 5).map((tag, index) => <span key={`${tag}-${index}`}>{brandText(tag)}</span>)}
             </div>
           )}
 
@@ -103,33 +105,33 @@ export default function ProjectCard({ project, categoryDefinitions = [] }) {
 
       {detailsOpen && (
         <div className='project-modal-backdrop' role='presentation' onMouseDown={() => setDetailsOpen(false)}>
-          <div className='project-modal' role='dialog' aria-modal='true' aria-label={`${project.title} details`} onMouseDown={(event) => event.stopPropagation()}>
+          <div className='project-modal' role='dialog' aria-modal='true' aria-label={`${brandText(project.title)} details`} onMouseDown={(event) => event.stopPropagation()}>
             <button className='modal-close' type='button' onClick={() => setDetailsOpen(false)} aria-label='Close project details'><X size={20} /></button>
             <div className='modal-header'>
               <span className='category-badge static-badge'><CategoryIcon size={14} /> {definition?.label || 'Project'}</span>
-              <h2>{project.title}</h2>
-              <p>{project.description}</p>
+              <h2>{brandText(project.title)}</h2>
+              <p>{brandText(project.description)}</p>
             </div>
 
             {screenshots.length > 0 && (
               <div className='modal-gallery'>
                 {screenshots.slice(0, 4).map((image, index) => (
                   <a href={image} target='_blank' rel='noreferrer' key={`${image}-${index}`}>
-                    <img src={image} alt={`${project.title} screenshot ${index + 1}`} />
+                    <img src={image} alt={`${brandText(project.title)} screenshot ${index + 1}`} />
                   </a>
                 ))}
               </div>
             )}
 
             <div className='modal-meta-grid'>
-              {techStack.length > 0 && <div><span>Built with</span><strong>{techStack.join(' · ')}</strong></div>}
-              {tags.length > 0 && <div><span>Focus</span><strong>{tags.join(' · ')}</strong></div>}
+              {techStack.length > 0 && <div><span>Built with</span><strong>{brandText(techStack.join(' · '))}</strong></div>}
+              {tags.length > 0 && <div><span>Focus</span><strong>{brandText(tags.join(' · '))}</strong></div>}
             </div>
 
             {project.dev_notes && (
               <div className='modal-notes'>
                 <span>Behind the build</span>
-                <p>{project.dev_notes}</p>
+                <p>{brandText(project.dev_notes)}</p>
               </div>
             )}
 
