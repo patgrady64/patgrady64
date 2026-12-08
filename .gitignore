@@ -1,3 +1,11 @@
 pw.txt
 data/
 .idea/
+# Private credentials and book editions
+.env
+.env.*
+.venv/
+backend/reset_password.py
+reader.json
+*.epub
+*.pdf

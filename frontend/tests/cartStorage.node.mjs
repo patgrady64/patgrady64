@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cartScope,guestScope,createCartStorage} from '../src/bookstore/cartStorage.mjs';
+const normalize = items => [...new Set(items.filter(x => ['lumen-grove','no-fixed-address','method-over-magic'].includes(x)))];
+function setup(){const data=new Map();const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};return {storage, carts:createCartStorage(()=>storage,normalize)};}
+const owner=cartScope('owner'), customer=cartScope('customer');
+test('legacy shared cart is discarded, never assigned',()=>{const {storage,carts}=setup();storage.setItem('pgdh.cart','["no-fixed-address"]');assert.deepEqual(carts.enter(customer,null),[]);assert.equal(storage.getItem('pgdh.cart'),null);});
+test('different accounts restore only their own carts',()=>{const {carts}=setup();carts.write(owner,['no-fixed-address']);carts.write(customer,['lumen-grove']);assert.deepEqual(carts.enter(customer,{scope:owner,items:['no-fixed-address']}),['lumen-grove']);assert.deepEqual(carts.enter(owner,{scope:customer,items:['lumen-grove']}),['no-fixed-address']);});
+test('signout does not transfer an account cart',()=>{const {carts}=setup();carts.write(owner,['no-fixed-address']);assert.deepEqual(carts.enter(guestScope,{scope:owner,items:['no-fixed-address']}),[]);assert.deepEqual(carts.read(owner),['no-fixed-address']);});
+test('guest login merges and consumes guest items only',()=>{const {carts}=setup();carts.write(owner,['no-fixed-address']);carts.write(customer,['lumen-grove']);carts.write(guestScope,['method-over-magic']);assert.deepEqual(carts.enter(customer,{scope:guestScope,items:carts.read(guestScope)}),['lumen-grove','method-over-magic']);assert.deepEqual(carts.read(guestScope),[]);assert.deepEqual(carts.read(owner),['no-fixed-address']);});
+test('initial authenticated load does not consume unrelated guest cart',()=>{const {carts}=setup();carts.write(guestScope,['lumen-grove']);assert.deepEqual(carts.enter(customer,null),[]);assert.deepEqual(carts.read(guestScope),['lumen-grove']);});
+test('malformed stored cart and unavailable browser storage are handled',()=>{const {carts,storage}=setup();storage.setItem(owner,'{}');assert.deepEqual(carts.read(owner),[]);const blocked=createCartStorage(()=>{throw Error('blocked')},normalize);assert.deepEqual(blocked.enter(owner,null),[]);assert.equal(blocked.write(owner,['lumen-grove']),false);});

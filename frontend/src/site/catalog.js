@@ -30,7 +30,8 @@ export const LOCAL_PROJECTS = [
   item('DiamondFlow', 'System', 'systems', 'A planned PGDevHouse software system.'),
   item('Lumen Grove', 'Novel', 'books', 'A fiction manuscript undergoing final publication preparation.'),
   item('Method Over Magic', 'Book & workbook', 'books', 'A practical, secular recovery workbook that translates 12-step ideas into concrete reflection, behavior change and repeatable methods without requiring religious belief.'),
-  item('Station Four', 'Novel', 'books', 'A psychological horror story about a remote radio relay station and mysterious distress calls.'),
+  item('Station Four', 'Novel', 'books', 'A solitary emergency relay operator receives impossible distress calls from a town destroyed in 1984 during a devastating ice storm.'),
+  item('No Clean Hands', 'Novel', 'books', 'Five years after the collapse, the infected regain their minds but not their bodies. A father searches for his daughter in fortified New Haven.'),
   item('No Fixed Address', 'Novel', 'books', 'A thriller about a driver drawn into a dangerous conspiracy involving technology, deception and corporate fraud.'),
 ];
 export const normalizeList = value => Array.isArray(value) ? value.filter(Boolean) : typeof value === 'string' ? value.split(/[;,]/).map(v => v.trim()).filter(Boolean) : [];

@@ -2,15 +2,20 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App, { HomePage, CatalogPage, YouTubePage, IdleVersePage, NotFoundPage } from './App';
+import {Store, Bookshop, BookDetail, Cart, Account, Library, Reader, PasswordReset} from './bookstore/Store.jsx';
+import SalesAdmin from './bookstore/SalesAdmin.jsx';
 import AdminDashboard from './pages/AdminDashboard';
 import TwinsApp from './twins/app/App.jsx';
 import './index.css';
+import {supabase} from './supabaseClient';
 
 const router = createBrowserRouter([
   { path: '/', element: <App />, children: [
     { index: true, element: <HomePage /> },
     { path: 'youtube', element: <YouTubePage /> },
-    { path: 'books', element: <CatalogPage key="books" books /> },
+    { path: 'books', element: <Store />, children: [
+      {index:true,element:<Bookshop/>}, {path:'cart',element:<Cart/>}, {path:'account',element:<Account/>}, {path:'reset-password',element:<PasswordReset/>}, {path:'library',element:<Library/>}, {path:'admin',element:<SalesAdmin/>}, {path:'read/:bookId/:mode',element:<Reader/>}, {path:':bookId',element:<BookDetail/>}
+    ] },
     { path: 'apps', element: <CatalogPage key="apps" /> },
     { path: 'idleverse', element: <IdleVersePage /> },
     { path: '*', element: <NotFoundPage /> },
@@ -18,4 +23,11 @@ const router = createBrowserRouter([
   { path: '/admin', element: <AdminDashboard /> },
   { path: '/twins/*', element: <TwinsApp /> },
 ]);
+// Capture recovery redirects even when the email opens the home page.
+// Do not call another Supabase auth method inside this callback.
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session) {
+    void router.navigate('/books/reset-password', {replace: true});
+  }
+});
 ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><RouterProvider router={router} /></React.StrictMode>);

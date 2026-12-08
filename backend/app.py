@@ -86,6 +86,27 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
+# Customer accounts must never authorize administration. Only explicitly configured
+# Supabase user UUIDs are accepted, checked server-side for every admin request.
+@app.before_request
+def require_admin():
+    if not request.path.startswith('/api/admin/') or request.method == 'OPTIONS':
+        return None
+    admins = {v.strip() for v in os.getenv('PGDEVHOUSE_ADMIN_USER_IDS', '').split(',') if v.strip()}
+    header = request.headers.get('Authorization', '')
+    if not header.startswith('Bearer '):
+        return jsonify(error='Admin authentication required.'), 401
+    try:
+        user = supabase.auth.get_user(header[7:]).user
+        if not user or str(user.id) not in admins:
+            return jsonify(error='Admin access denied.'), 403
+    except Exception:
+        return jsonify(error='Invalid session.'), 401
+
+@app.get('/api/admin/access')
+def admin_access():
+    return jsonify(allowed=True)
+
 sync_progress = {"status": "Idle", "percent": 0}
 
 # 3. HELPER FUNCTIONS
@@ -521,6 +542,12 @@ def get_registry():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
+from bookstore import create_bookstore
+app.register_blueprint(create_bookstore(supabase))
+
+from app_inquiries import create_app_inquiries
+app.register_blueprint(create_app_inquiries())
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)

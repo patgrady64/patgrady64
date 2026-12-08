@@ -4,11 +4,13 @@ import { ArrowRight, ArrowUpRight, BookOpen, Code2, ExternalLink, Gamepad2, Comp
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub, faLinkedin, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import ProjectGallery from './pages/ProjectGallery';
+import { supabase } from './supabaseClient';
 import { CATEGORIES, SOCIAL, mergeProjects, matchesProject, youtubeId, brandText, safeHttpUrl } from './site/catalog';
+import AndroidApps from './pages/AndroidApps';
 import './App.css';
 
 const SECTIONS = [
-  { to:'/apps', label:'Apps', kicker:'01 / SOFTWARE', description:'Applications, utilities, extensions and games built to solve real problems.', icon:Code2, tone:'cyan' },
+  { to:'/apps', label:'Apps', kicker:'01 / SOFTWARE', description:'Explore SinceWhen, PicRoulette and DueWhen, our independent Android apps.', icon:Code2, tone:'cyan' },
   { to:'/books', label:'Books', kicker:'02 / WRITING', description:'Fiction, workbooks and stories in development.', icon:BookOpen, tone:'gold' },
   { to:'/youtube', label:'YouTube', kicker:'03 / VIDEO', description:'Browse the video archive and discover something new to watch.', icon:Play, tone:'red' },
   { to:'/twins', label:'Twins', kicker:'04 / ADVENTURE', description:'The Impossible Adventures Club: comics, secret codes, drawing and detective missions.', icon:Compass, tone:'green' },
@@ -20,13 +22,32 @@ function useFeed(path) {
   const [state, setState] = useState({ data:[], loading:true, error:false });
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API}/api/${path}`, {signal:controller.signal}).then(async res => {
-      if (!res.ok) throw new Error(`Request failed (${res.status})`);
-      const result = await res.json();
-      const data = Array.isArray(result) ? result : result?.data;
-      if (!Array.isArray(data)) throw new Error('Invalid response');
-      if (!controller.signal.aborted) setState({data,loading:false,error:false});
-    }).catch(() => { if (!controller.signal.aborted) setState({data:[],loading:false,error:true}); });
+    async function load() {
+      try {
+        let data;
+        if (path === 'youtube') {
+          const result = await supabase.from('youtube_videos')
+            .select('id,title,game,description,video_date,youtube_url')
+            .order('video_date', { ascending: false, nullsFirst: false })
+            .abortSignal(controller.signal);
+          if (result.error) throw result.error;
+          data = result.data;
+        } else {
+          const res = await fetch(`${API}/api/${path}`, { signal: controller.signal });
+          if (!res.ok) throw new Error(`Request failed (${res.status})`);
+          const result = await res.json();
+          data = Array.isArray(result) ? result : result?.data;
+        }
+        if (!Array.isArray(data)) throw new Error('Invalid response');
+        if (!controller.signal.aborted) setState({data,loading:false,error:false});
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error(`Unable to load ${path} feed:`, error);
+          setState({data:[],loading:false,error:true});
+        }
+      }
+    }
+    load();
     return () => controller.abort();
   }, [path]);
   return state;
@@ -65,6 +86,10 @@ export function HomePage(){return <>
   <section className="about-section"><div className="about-intro"><span className="section-kicker">THE CREATOR</span><h2>Patrick R. Grady</h2></div><div className="about-copy"><p>I like taking an idea, an annoyance, a workflow or a story and turning it into something concrete. PGDevHouse is where those projects grow from experiments into finished work.</p><div className="about-links"><a href={SOCIAL.github} target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faGithub}/> GitHub</a><a href={SOCIAL.linkedin} target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faLinkedin}/> LinkedIn</a></div></div></section>
 </>}
 export function CatalogPage({books=false}) {
+  if (!books) return <AndroidApps />;
+  return <BookCatalogPage books={books} />;
+}
+function BookCatalogPage({books}) {
   const feed=useFeed('projects');
   const [query,setQuery]=useState('');
   const [category,setCategory]=useState('all');

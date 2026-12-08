@@ -18,6 +18,13 @@ export default function AdminDashboard () {
   )
 
   const [session, setSession] = useState(null)
+  const [adminToken, setAdminToken] = useState(null)
+  const adminFetch = async (url, options = {}) => {
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    if (!token) throw new Error('Admin session required')
+    return fetch(url, {...options, headers: {...options.headers, Authorization: `Bearer ${token}`}})
+  }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -34,9 +41,13 @@ export default function AdminDashboard () {
   const fetchRegistry = async () => {
     setFetchingProjects(true)
     try {
-      const res = await fetch(`${API_URL}/api/admin/registry`)
+      const res = await adminFetch(`${API_URL}/api/admin/registry`)
+      if (!res.ok) { setRegistry([]); return }
       const data = await res.json()
-      setRegistry(data)
+      setRegistry(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error('Unable to load registry:', err)
+      setRegistry([])
     } finally {
       setFetchingProjects(false)
     }
@@ -65,7 +76,7 @@ export default function AdminDashboard () {
     })
 
     try {
-      const res = await fetch(
+      const res = await adminFetch(
         `${API_URL}/api/admin/delete/${id}`,
         {
           method: 'DELETE'
@@ -209,7 +220,7 @@ export default function AdminDashboard () {
     // 5. Send to backend
     console.log('🔥 ABOUT TO UPLOAD TO BACKEND')
     console.log('STEP 2 ABOUT TO FETCH')
-    await fetch(`${API_URL}/api/admin/sync`, {
+    await adminFetch(`${API_URL}/api/admin/sync`, {
       method: 'POST',
       body: formData
     })
@@ -232,10 +243,20 @@ export default function AdminDashboard () {
   }, [])
 
   useEffect(() => {
-    fetchRegistry()
+    let alive = true
+    setAdminToken(null)
+    if (session) adminFetch(`${API_URL}/api/admin/access`).then(res => {
+      if (alive) setAdminToken(res.ok ? session.access_token : 'denied')
+    }).catch(() => { if (alive) setAdminToken('denied') })
+    return () => { alive = false }
   }, [session])
 
   useEffect(() => {
+    if (session && adminToken === session.access_token) fetchRegistry()
+  }, [adminToken, session])
+
+  useEffect(() => {
+    if (!session || adminToken !== session.access_token) return
     const channel = supabase
       .channel('schema-db-changes')
       .on('postgres_changes', { event: '*', schema: 'public' }, payload => {
@@ -244,7 +265,7 @@ export default function AdminDashboard () {
       .subscribe()
 
     return () => supabase.removeChannel(channel)
-  }, [])
+  }, [session, adminToken])
 
   useEffect(() => {
     const handleBeforeUnload = e => {
@@ -264,7 +285,7 @@ export default function AdminDashboard () {
     if (activeTask.type) {
       interval = setInterval(async () => {
         try {
-          const res = await fetch(
+          const res = await adminFetch(
             `${API_URL}/api/admin/sync-status`
           )
           const data = await res.json()
@@ -294,6 +315,7 @@ export default function AdminDashboard () {
       const targetUrl = `${API_URL}/api/admin/sync`
 
       xhr.open('POST', targetUrl, true)
+      xhr.setRequestHeader('Authorization', `Bearer ${session?.access_token || ''}`)
 
       // Listen to active upload streaming ticks
       xhr.upload.onprogress = event => {
@@ -330,6 +352,10 @@ export default function AdminDashboard () {
         reject(new Error('Network telemetry failure during pipeline stream.'))
       xhr.send(formData)
     })
+  }
+
+  if (session && adminToken !== session.access_token) {
+    return <div style={{padding: '3rem', color: 'white'}}><h1>{adminToken === 'denied' ? 'Admin access denied' : 'Checking admin access…'}</h1><p>Only the configured PGDevHouse administrator can access this dashboard.</p><Link to="/books">Return to bookstore</Link> · <button onClick={handleLogout}>Sign out</button></div>
   }
 
   // --- 1. LOGIN SCREEN ---

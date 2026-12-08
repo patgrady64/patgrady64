@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import './AndroidApps.css';
+
+const APPS = [
+  { name: 'SinceWhen', mark: 'SW', theme: 'since', tagline: 'Every milestone matters.', description: 'Keep track of how much time has passed since important moments in your life. From personal milestones to everyday events, SinceWhen makes elapsed time easy to see and helps you look ahead to upcoming dates.' },
+  { name: 'PicRoulette', mark: 'PR', theme: 'pic', tagline: 'Rediscover your memories.', description: 'Bring forgotten photos back into view with randomized photo browsing. Explore your collection, revisit favorites and rediscover memories you might otherwise miss. Album-based and smart photo selection features offer more ways to explore.' },
+  { name: 'DueWhen', mark: 'DW', theme: 'due', tagline: 'Know what is due, and when.', description: 'Keep upcoming bills, recurring payments and important deadlines organized in one place. Track due dates and use reminders to stay on top of what needs your attention.' },
+];
+const emptyForm = () => ({ name: '', email: '', app: '', message: '', website: '' });
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+export default function AndroidApps() {
+  const [fields, setFields] = useState(emptyForm);
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState(null);
+  function update(event) { const {name, value} = event.target; setFields(old => ({...old, [name]: value})); }
+  function chooseApp(name) { setFields(old => ({...old, app: name})); setNotice(null); }
+  async function submit(event) {
+    event.preventDefault();
+    if (sending) return;
+    setSending(true); setNotice(null);
+    try {
+      const response = await fetch(`${API}/api/apps/inquiry`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(fields)});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.sent !== true) throw new Error(result.error || 'Your inquiry could not be sent. Please try again.');
+      setFields(emptyForm());
+      setNotice({ok:true, text:'Thank you! Your inquiry has been sent to PGDevHouse.'});
+    } catch (error) {
+      setNotice({ok:false, text: error.message === 'Failed to fetch' ? 'The contact service is unavailable. Please try again or email us directly.' : error.message});
+    } finally { setSending(false); }
+  }
+  return <>
+    <section className="page-intro"><div><span className="section-kicker">01 / ANDROID APPS</span><h1>Apps for everyday life.</h1><p>Independent Android applications from PGDevHouse, designed to make your everyday routines a little simpler.</p></div></section>
+    <section className="android-showcase" aria-label="Android applications">
+      {APPS.map(app => <article className={`android-app-card android-${app.theme}`} key={app.name}>
+        <div className="android-app-art" aria-hidden="true"><span>{app.mark}</span></div>
+        <div className="android-app-copy"><span className="section-kicker">ANDROID APP</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p><a className="button button-secondary" href="#app-inquiry" onClick={() => chooseApp(app.name)}>More information</a></div>
+      </article>)}
+    </section>
+    <section id="app-inquiry" className="android-inquiry" aria-labelledby="app-inquiry-heading">
+      <div className="android-inquiry-intro"><span className="section-kicker">GET IN TOUCH</span><h2 id="app-inquiry-heading">Want more information?</h2><p>Fill out the form to ask about an app, availability, features or future updates. Your message goes directly to PGDevHouse.</p><p>Prefer email? <a href="mailto:pgdevhouse@gmail.com">pgdevhouse@gmail.com</a></p></div>
+      <form onSubmit={submit} className="android-inquiry-form">
+        <label>Your name<input name="name" autoComplete="name" required maxLength={100} value={fields.name} onChange={update}/></label>
+        <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} value={fields.email} onChange={update}/></label>
+        <label>Which app are you interested in?<select name="app" required value={fields.app} onChange={update}><option value="">Select an app</option>{APPS.map(app => <option key={app.name}>{app.name}</option>)}<option>Multiple apps / General inquiry</option></select></label>
+        <label>Your message<textarea name="message" required minLength={5} maxLength={2000} rows={5} value={fields.message} onChange={update}/></label>
+        <div className="android-inquiry-trap" aria-hidden="true"><label>Leave blank<input name="website" tabIndex={-1} autoComplete="off" value={fields.website} onChange={update}/></label></div>
+        <p className="android-inquiry-privacy">Your name, email address and message will be used to respond to your inquiry. Please do not include passwords or other sensitive information.</p>
+        <button className="button button-primary" type="submit" disabled={sending}>{sending?'Sending…':'Send inquiry'}</button>
+        {notice && <p className={`android-inquiry-notice ${notice.ok?'success':'error'}`} role={notice.ok?'status':'alert'}>{notice.text}</p>}
+      </form>
+    </section>
+  </>;
+}
