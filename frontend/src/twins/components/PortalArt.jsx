@@ -1,0 +1,16 @@
+import React,{useId} from 'react';
+// Original generic SVG scenery. No likenesses, photos, or private artwork.
+export default function PortalArt({className='',kind='door'}){
+ const id=useId().replace(/:/g,'');const g=x=>`${id}-${x}`;const url=x=>`url(#${g(x)})`;
+ return <svg className={className} viewBox="0 0 600 420" role="img" aria-label="Illustration of a glowing doorway in a mysterious mountain landscape" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id={g('sky')} x2="0%" y2="100%"><stop stopColor="#162a48"/><stop offset="1" stopColor="#3b6580"/></linearGradient><radialGradient id={g('portal')}><stop stopColor="#fff2b0"/><stop offset=".52" stopColor="#e9b856"/><stop offset="1" stopColor="#99663b"/></radialGradient><linearGradient id={g('floor')} x2="0%" y2="100%"><stop stopColor="#244a58"/><stop offset="1" stopColor="#0e1b2c"/></linearGradient><pattern id={g('dots')} width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#c3ddea" opacity=".18"/></pattern></defs>
+ <rect width="600" height="420" fill={url('sky')}/><circle cx="455" cy="87" r="48" fill="#e8dfae" opacity=".88"/><circle cx="472" cy="75" r="45" fill="#294662"/><g fill="#f3e3a6">{[[41,42],[113,81],[188,32],[278,64],[386,33],[526,47],[557,115],[69,129],[345,93],[221,112]].map(([x,y],i)=><path key={i} d={`M${x} ${y-4}v8m-4-4h8`} stroke="#f5df9a" strokeWidth="1.5"/>)}</g>
+ <path d="M0 252 95 126 146 192 222 101 337 244 420 143 502 221 600 137V420H0Z" fill="#294b66" stroke="#192e43" strokeWidth="3"/><path d="m148 194 74-93 49 62-49-18-29 31-15-12Z" fill="#8eafb4" opacity=".7"/><path d="m392 186 28-43 43 47-42-14Z" fill="#a2b8b7" opacity=".6"/><path d="M0 284 74 216 163 276 212 230 319 290 429 231 500 270 600 213V420H0Z" fill="#1e3c50"/>
+ <path d="M0 330Q120 278 233 328T450 310 600 323V420H0Z" fill={url('floor')}/><path d="M250 420 282 320H348L438 420Z" fill="#66817d" opacity=".5"/><path d="M275 420 303 320M396 420 328 320" stroke="#b5c2a4" strokeDasharray="4 12" opacity=".5"/>
+ <g stroke="#0f2031" strokeWidth="4" strokeLinejoin="round"><path d="M224 327V215a92 92 0 0 1 184 0v112h-36V215a56 56 0 0 0-112 0v112Z" fill="#536c74"/><path d="M260 327V215a56 56 0 0 1 112 0v112Z" fill={url('portal')}/><path d="M282 327V216a34 34 0 0 1 68 0v111Z" fill="#122e45"/><path d="M295 327V217a21 21 0 0 1 42 0v110" stroke="#f8d27a" fill="#2a5a6a"/></g>
+ <g stroke="#c7e9e6" opacity=".6" strokeWidth="2"><path d="M232 244h25m119 0h27M232 284h25m119 0h27M257 151l21 22m98-22-21 22M316 126v32"/></g>
+ <g fill="#0e2430" stroke="#0c1827" strokeWidth="2">{[32,84,135,478,532,574].map((x,i)=><path key={x} d={`M${x} ${205+i%3*18}l-34 82h19l-33 52h42v42h13v-42h42l-33-52h19Z`}/>)}</g>
+ <g fill="#fbd67b"><path d="m188 246 5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/><path d="m420 175 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/></g><g fill="#76d9e6"><circle cx="214" cy="307" r="4"/><circle cx="420" cy="294" r="3"/><circle cx="391" cy="130" r="3"/><circle cx="165" cy="197" r="3"/></g>
+ {kind==='clue'&&<g transform="translate(316 254)"><circle r="38" fill="#1b334c" stroke="#7addeb" strokeWidth="3"/><path d="m0-29 7 23 22 6-22 7-7 22-7-22-22-7 22-6Z" fill="#7addeb"/><circle r="4" fill="#fff0b6"/></g>}
+ <rect width="600" height="420" fill={url('dots')} opacity=".45"/></svg>;
+}

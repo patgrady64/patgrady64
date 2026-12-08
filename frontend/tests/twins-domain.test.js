@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {MORSE,encode,decode,normalizeAnswer} from '../src/twins/domain/morse.js';
+import {completeTask,progressPercent,clampPage,TASKS} from '../src/twins/domain/progress.js';
+import {DEMO_PAGES,DETECTIVE} from '../src/twins/domain/demo.js';
+test('all 36 symbols round trip',()=>{assert.equal(Object.keys(MORSE).length,36);for(const c of Object.keys(MORSE))assert.equal(decode(encode(c)),c)});
+test('known mappings and word separators',()=>{assert.equal(encode('SOS 2026'),'... --- ... / ..--- ----- ..--- -....');assert.equal(decode('··· −−− ···'),'SOS')});
+test('reject unsupported characters and invalid codes',()=>{assert.throws(()=>encode('A!'));assert.throws(()=>decode('......'));assert.throws(()=>decode('.- / / -...'))});
+test('normalization and blank text',()=>{assert.equal(normalizeAnswer(' star  map '),'STAR MAP');assert.equal(encode('  '),'');assert.equal(decode(' '),'')});
+test('sample clue is accurate',()=>{assert.equal(decode(DEMO_PAGES[1].code),'STAR MAP')});
+test('progress is idempotent and rejects unknown missions',()=>{let p=completeTask([],'reader');p=completeTask(p,'reader');p=completeTask(p,'bad');assert.deepEqual(p,['reader']);assert.equal(progressPercent(p),25);assert.equal(progressPercent(TASKS),100)});
+test('reader bounds',()=>{assert.equal(clampPage(-3,3),1);assert.equal(clampPage('99',3),3);assert.equal(clampPage('x',3),1);assert.equal(clampPage('2',3),2);assert.equal(clampPage('2.5',3),1)});
+test('detective clue has a single matching option',()=>{assert.deepEqual(DETECTIVE.options.filter(x=>x.includes('star')&&!x.includes('Silver')),['Bronze star key']);assert.equal(DETECTIVE.options[DETECTIVE.answer],'Bronze star key')});
