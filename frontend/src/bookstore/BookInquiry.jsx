@@ -34,14 +34,14 @@ export default function BookInquiry() {
   }
   return (
     <section id="book-inquiry" className="android-inquiry" aria-labelledby="book-inquiry-heading">
-      <div className="android-inquiry-intro"><span className="section-kicker">GET IN TOUCH</span><h2 id="book-inquiry-heading">Want more information?</h2><p>Fill out the form to ask about a book, release dates, availability or future updates. Your message goes directly to PGDevHouse.</p><p>Prefer email? <a href="mailto:pgdevhouse@gmail.com">pgdevhouse@gmail.com</a></p></div>
+      <div className="android-inquiry-intro"><span className="section-kicker">GET IN TOUCH</span><h2 id="book-inquiry-heading">Want more information?</h2><p>Fill out the form to ask about a book, release dates, availability or future updates. Your message is delivered to PGDevHouse through our contact service.</p><p>Prefer email? <a href="mailto:pgdevhouse@gmail.com">pgdevhouse@gmail.com</a></p></div>
       <form onSubmit={submit} className="android-inquiry-form">
         <label>Your name<input name="name" autoComplete="name" required maxLength={100} value={fields.name} onChange={update}/></label>
         <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} value={fields.email} onChange={update}/></label>
         <label>Which book are you interested in?<select name="app" required value={fields.app} onChange={update}><option value="">Select a book</option>{PRODUCTS.map(book => <option key={book.id}>{book.title}</option>)}<option>General book inquiry</option></select></label>
         <label>Your message<textarea name="message" required minLength={5} maxLength={2000} rows={5} value={fields.message} onChange={update}/></label>
         <div className="android-inquiry-trap" aria-hidden="true"><label>Leave blank<input name="website" tabIndex={-1} autoComplete="off" value={fields.website} onChange={update}/></label></div>
-        <p className="android-inquiry-privacy">Your name, email address and message will be used to respond to your inquiry. Please do not include passwords or other sensitive information.</p>
+        <p className="android-inquiry-privacy">Your name, email address, selection and message are processed through Formspree and delivered to PGDevHouse by email so we can respond. Please do not include sensitive information. Read our <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Notice (opens in a new tab)</a>.</p>
         <button className="button button-primary" type="submit" disabled={sending}>{sending?'Sending…':'Send inquiry'}</button>
         {notice && <p className={`android-inquiry-notice ${notice.ok?'success':'error'}`} role={notice.ok?'status':'alert'}>{notice.text}</p>}
       </form>

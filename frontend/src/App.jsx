@@ -66,7 +66,7 @@ export default function App() {
   const location = useLocation();
   const [mobileNavOpen,setMobileNavOpen] = useState(false);
   useEffect(()=>{
-    const name=NAV.find(([path])=>path===location.pathname)?.[1];
+    const name=location.pathname.replace(/\/$/,'')==='/privacy'?'Privacy Notice':NAV.find(([path])=>path===location.pathname)?.[1];
     document.title=name==='Home'?'PGDevHouse | Independent creative studio':`${name || 'Page not found'} | PGDevHouse`;
     if (!location.hash) window.scrollTo(0,0);
   },[location.pathname,location.hash]);
@@ -77,7 +77,7 @@ export default function App() {
       <div className="header-actions"><a className="icon-link" href={SOCIAL.github} target="_blank" rel="noreferrer" aria-label="PGDevHouse on GitHub"><FontAwesomeIcon icon={faGithub}/></a><button className="menu-button" type="button" aria-label="Toggle navigation" aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(v=>!v)}>{mobileNavOpen?<X size={22}/>:<Menu size={22}/>}</button></div>
     </header>
     <main id="site-content"><Outlet/></main>
-    <footer className="site-footer"><div><strong>PGDevHouse</strong><span>Created by Patrick R. Grady</span></div><div className="footer-meta"><a href={SOCIAL.github} target="_blank" rel="noreferrer">GitHub</a><a href={SOCIAL.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={SOCIAL.youtube} target="_blank" rel="noreferrer">YouTube</a><Link to="/admin">Admin</Link></div></footer>
+    <footer className="site-footer"><div><strong>PGDevHouse</strong><span>Created by Patrick R. Grady</span></div><div className="footer-meta"><a href={SOCIAL.github} target="_blank" rel="noreferrer">GitHub</a><a href={SOCIAL.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={SOCIAL.youtube} target="_blank" rel="noreferrer">YouTube</a><Link to="/privacy">Privacy Notice</Link><Link to="/admin">Admin</Link></div></footer>
   </div>;
 }
 export function HomePage(){return <>

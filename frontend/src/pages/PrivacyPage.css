@@ -1,0 +1,28 @@
+.privacy-page { padding: 56px 0 72px; }
+.privacy-header { max-width: 760px; margin-bottom: 36px; }
+.privacy-header h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.1; letter-spacing: -.055em; margin: 12px 0; }
+.privacy-header p { color: var(--muted); line-height: 1.7; }
+.privacy-header .privacy-date { font-size: .85rem; color: var(--muted); margin-top: 20px; }
+.privacy-layout { display: grid; grid-template-columns: minmax(170px, 225px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.privacy-index { position: sticky; top: 94px; padding: 20px; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; }
+.privacy-index h2 { font-size: .95rem; margin: 0 0 12px; }
+.privacy-index a { display: block; color: var(--muted); padding: 7px 0; font-size: .85rem; line-height: 1.5; text-decoration: none; }
+.privacy-index a:hover, .privacy-index a:focus-visible { color: var(--accent); text-decoration: underline; }
+.privacy-content { min-width: 0; }
+.privacy-content section { scroll-margin-top: 88px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.privacy-content section:first-child { padding-top: 0; }
+.privacy-content section:last-child { border: 0; }
+.privacy-content h2 { margin: 0 0 14px; font-size: 1.35rem; letter-spacing: -.02em; }
+.privacy-content p, .privacy-content li { color: var(--muted); font-size: .98rem; line-height: 1.8; overflow-wrap: anywhere; }
+.privacy-content ul { list-style: disc; padding-left: 1.35rem; }
+.privacy-content li { margin: 8px 0; }
+.privacy-content strong { color: var(--text); }
+.privacy-content a:not(.button), .android-inquiry-privacy a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.privacy-providers { display: grid; gap: 10px; margin: 18px 0; }
+.privacy-provider { padding: 15px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.privacy-provider h3 { font-size: 1rem; margin: 0 0 6px; }
+.privacy-provider p { margin: 0 0 6px; }
+.privacy-provider a { font-size: .87rem; }
+@media (max-width: 760px) { .privacy-page { padding: 32px 0 48px; } .privacy-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; } .privacy-index { position: static; } }
+.site-footer .footer-meta a[href="/privacy"] { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.privacy-content section { scroll-margin-top: 12px; }
