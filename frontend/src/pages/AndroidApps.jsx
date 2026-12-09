@@ -1,3 +1,4 @@
+import { submitInquiry } from '../site/inquiry.js';
 import { useState } from 'react';
 import './AndroidApps.css';
 
@@ -7,7 +8,7 @@ const APPS = [
   { name: 'DueWhen', mark: 'DW', theme: 'due', tagline: 'Know what is due, and when.', description: 'Keep upcoming bills, recurring payments and important deadlines organized in one place. Track due dates and use reminders to stay on top of what needs your attention.' },
 ];
 const emptyForm = () => ({ name: '', email: '', app: '', message: '', website: '' });
-const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const FORM_ID = import.meta.env.VITE_FORMSPREE_FORM_ID || '';
 
 export default function AndroidApps() {
   const [fields, setFields] = useState(emptyForm);
@@ -20,9 +21,7 @@ export default function AndroidApps() {
     if (sending) return;
     setSending(true); setNotice(null);
     try {
-      const response = await fetch(`${API}/api/apps/inquiry`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(fields)});
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.sent !== true) throw new Error(result.error || 'Your inquiry could not be sent. Please try again.');
+      await submitInquiry(fields, 'app', FORM_ID);
       setFields(emptyForm());
       setNotice({ok:true, text:'Thank you! Your inquiry has been sent to PGDevHouse.'});
     } catch (error) {
