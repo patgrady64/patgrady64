@@ -1,7 +1,9 @@
 import unittest
-import smtplib
-from unittest.mock import patch
-from app_inquiries import INBOX, InquiryLimiter, build_message, send_inquiry, validate_inquiry
+import json
+import os
+from urllib.error import HTTPError, URLError
+from unittest.mock import patch, Mock
+from app_inquiries import INBOX, InquiryLimiter, build_message, send_inquiry, validate_inquiry, InquiryDeliveryError, create_app_inquiries
 
 class InquiryTests(unittest.TestCase):
     def setUp(self):
@@ -34,36 +36,72 @@ class InquiryTests(unittest.TestCase):
         self.assertEqual(message['Reply-To'], self.fields['email'])
 
     def test_mock_delivery(self):
-        with patch('app_inquiries.smtplib.SMTP') as factory:
-            smtp=factory.return_value
-            smtp.send_message.return_value={}
-            send_inquiry(validate_inquiry(self.fields), 'test-secret')
-            factory.assert_called_once_with('smtp.gmail.com', 587, timeout=10)
-            self.assertEqual([c[0] for c in smtp.method_calls], ['ehlo', 'starttls', 'ehlo', 'login', 'send_message', 'quit', 'close'])
-            smtp.login.assert_called_once_with(INBOX, 'test-secret')
-            self.assertEqual(smtp.send_message.call_args.kwargs['to_addrs'], [INBOX])
+        with patch('app_inquiries.build_opener') as factory:
+            response = factory.return_value.open.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = b'{"ok":true}'
+            send_inquiry(validate_inquiry(self.fields), 'testform')
+            request = factory.return_value.open.call_args.args[0]
+            self.assertEqual(request.full_url, 'https://formspree.io/f/testform')
+            self.assertEqual(request.get_method(), 'POST')
+            self.assertEqual(request.get_header('Accept'), 'application/json')
+            payload = json.loads(request.data)
+            self.assertEqual(payload['email'], self.fields['email'])
+            self.assertEqual(payload['subject'], 'PGDevHouse app inquiry: PicRoulette')
+            self.assertNotIn('to', payload)
 
-    def test_tls_failure_does_not_authenticate(self):
-        with patch('app_inquiries.smtplib.SMTP') as factory:
-            smtp = factory.return_value
-            smtp.starttls.side_effect = smtplib.SMTPServerDisconnected('private detail')
+    def test_provider_http_error_is_sanitized(self):
+        with patch('app_inquiries.build_opener') as factory:
+            factory.return_value.open.side_effect = HTTPError('https://formspree.io/f/testform', 429, 'private details', {}, None)
             with self.assertLogs('app_inquiries', level='WARNING') as logs:
-                with self.assertRaises(smtplib.SMTPServerDisconnected):
-                    send_inquiry(validate_inquiry(self.fields), 'test-secret')
-            self.assertIn('stage starttls failed: SMTPServerDisconnected', logs.output[0])
-            self.assertNotIn('private detail', logs.output[0])
-            smtp.login.assert_not_called()
-            smtp.send_message.assert_not_called()
-            smtp.close.assert_called_once()
+                with self.assertRaises(InquiryDeliveryError):
+                    send_inquiry(validate_inquiry(self.fields), 'testform')
+            self.assertIn('HTTP 429', logs.output[0])
+            self.assertNotIn('private details', logs.output[0])
 
-    def test_quit_failure_after_acceptance_is_not_delivery_failure(self):
-        with patch('app_inquiries.smtplib.SMTP') as factory:
-            smtp = factory.return_value
-            smtp.send_message.return_value = {}
-            smtp.quit.side_effect = smtplib.SMTPServerDisconnected('closed')
-            send_inquiry(validate_inquiry(self.fields), 'test-secret')
-            smtp.send_message.assert_called_once()
-            smtp.close.assert_called_once()
+    def test_provider_no_confirmation(self):
+        with patch('app_inquiries.build_opener') as factory:
+            response = factory.return_value.open.return_value.__enter__.return_value
+            response.status = 200
+            for body in (b'{"ok":false}', b'{}', b'<html>'):
+                response.read.return_value = body
+                with self.assertRaises(InquiryDeliveryError):
+                    send_inquiry(validate_inquiry(self.fields), 'testform')
+
+    def test_invalid_form_id(self):
+        with patch('app_inquiries.build_opener') as factory:
+            with self.assertRaises(InquiryDeliveryError):
+                send_inquiry(validate_inquiry(self.fields), '../bad')
+            factory.assert_not_called()
+
+    def client(self):
+        from flask import Flask
+        app = Flask(__name__)
+        app.register_blueprint(create_app_inquiries())
+        return app.test_client()
+
+    @patch.dict(os.environ, {'PGDEVHOUSE_FORMSPREE_FORM_ID': 'testform'})
+    @patch('app_inquiries.send_inquiry')
+    def test_both_routes(self, send):
+        client = self.client()
+        for route, category, interest in [('apps', 'app', 'PicRoulette'), ('books', 'book', 'The Quiet Rebuild')]:
+            result = client.post('/api/' + route + '/inquiry', json=dict(self.fields, app=interest))
+            self.assertEqual(result.status_code, 200)
+            self.assertTrue(result.json['sent'])
+            self.assertEqual(send.call_args.args[1:], ('testform', category))
+
+    @patch.dict(os.environ, {'PGDEVHOUSE_FORMSPREE_FORM_ID': ''})
+    @patch('app_inquiries.send_inquiry')
+    def test_missing_configuration(self, send):
+        self.assertEqual(self.client().post('/api/apps/inquiry', json=self.fields).status_code, 503)
+        send.assert_not_called()
+
+    @patch.dict(os.environ, {'PGDEVHOUSE_FORMSPREE_FORM_ID': 'testform'})
+    @patch('app_inquiries.send_inquiry', side_effect=InquiryDeliveryError('private details'))
+    def test_route_failure(self, send):
+        result = self.client().post('/api/apps/inquiry', json=self.fields)
+        self.assertEqual(result.status_code, 503)
+        self.assertNotIn(b'private details', result.data)
 
     def test_rate_limits(self):
         clock=[0]

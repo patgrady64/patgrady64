@@ -3,8 +3,8 @@ import json
 import logging
 import os
 import re
-import smtplib
-import ssl
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 import threading
 import time
 from collections import deque
@@ -64,41 +64,51 @@ def build_message(fields, category="app"):
     return email
 
 
-def send_inquiry(fields, password, category="app"):
-    message = build_message(fields, category)
-    smtp = None
-    stage = 'connect'
+FORM_ID_PATTERN = re.compile(r'[A-Za-z0-9]{4,64}\Z')
+
+
+def inquiry_form_id():
+    value = os.getenv('PGDEVHOUSE_FORMSPREE_FORM_ID', '').strip()
+    return value if FORM_ID_PATTERN.fullmatch(value) else ''
+
+
+class InquiryDeliveryError(Exception):
+    pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def send_inquiry(fields, form_id, category="app"):
+    """Forward only validated fields to the configured Formspree form over HTTPS.
+
+    The destination email is controlled by the form owner in Formspree, not
+    by any visitor-supplied field. Never retry automatically after a timeout.
+    """
+    if not FORM_ID_PATTERN.fullmatch(form_id):
+        raise InquiryDeliveryError('Invalid form configuration')
+    payload = {'name': fields['name'], 'email': fields['email'],
+               'interest': fields['app'], 'category': category,
+               'message': fields['message'],
+               'subject': f'PGDevHouse {category} inquiry: ' + fields['app']}
+    request = Request('https://formspree.io/f/' + form_id,
+                      data=json.dumps(payload).encode('utf-8'),
+                      headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+                      method='POST')
     try:
-        smtp = smtplib.SMTP('smtp.gmail.com', 587, timeout=10)
-        stage = 'ehlo'
-        smtp.ehlo()
-        stage = 'starttls'
-        smtp.starttls(context=ssl.create_default_context())
-        stage = 'secure ehlo'
-        smtp.ehlo()
-        stage = 'authenticate'
-        smtp.login(INBOX, password)
-        stage = 'send'
-        refused = smtp.send_message(message, from_addr=INBOX, to_addrs=[INBOX])
-        if refused:
-            raise smtplib.SMTPException('Recipient refused')
-    except (OSError, smtplib.SMTPException) as exc:
-        logging.getLogger(__name__).warning(
-            'Inquiry SMTP stage %s failed: %s', stage, type(exc).__name__)
-        raise
-    else:
-        # The server accepted the message. A failed QUIT must not report
-        # a delivery failure and encourage duplicate submissions.
-        try:
-            smtp.quit()
-        except (OSError, smtplib.SMTPException):
-            pass
-    finally:
-        if smtp is not None:
-            try:
-                smtp.close()
-            except OSError:
-                pass
+        with build_opener(NoRedirect()).open(request, timeout=10) as response:
+            result = json.loads(response.read(65536))
+            if not 200 <= response.status < 300 or not isinstance(result, dict) or result.get('ok') is not True:
+                raise InquiryDeliveryError('Provider did not confirm acceptance')
+    except HTTPError as exc:
+        logging.getLogger(__name__).warning('Inquiry HTTPS provider returned HTTP %s', exc.code)
+        exc.close()
+        raise InquiryDeliveryError('Provider rejected inquiry') from None
+    except (URLError, OSError, ValueError) as exc:
+        logging.getLogger(__name__).warning('Inquiry HTTPS request failed: %s', type(exc).__name__)
+        raise InquiryDeliveryError('Provider connection failed') from None
 
 
 def create_app_inquiries():
@@ -124,14 +134,14 @@ def create_app_inquiries():
             fields = validate_inquiry(json.loads(request.stream.read(16385)), category)
         except (ValueError, UnicodeError):
             return jsonify(error='Please check your name, email, selection and message.'), 400
-        password = os.getenv('PGDEVHOUSE_INQUIRY_APP_PASSWORD', '').replace(' ', '').strip()
-        if not password:
+        form_id = inquiry_form_id()
+        if not form_id:
             return jsonify(error='The inquiry service is not configured yet. Please email pgdevhouse@gmail.com directly.'), 503
         if not limiter.allow(request.remote_addr or 'unknown'):
             return jsonify(error='Too many inquiries. Please try again later or email us directly.'), 429
         try:
-            send_inquiry(fields, password, category)
-        except (OSError, smtplib.SMTPException) as exc:
+            send_inquiry(fields, form_id, category)
+        except InquiryDeliveryError as exc:
             # Never log credentials or the contents of visitor inquiries.
             current_app.logger.warning('App inquiry delivery failed: %s', type(exc).__name__)
             return jsonify(error='Unable to send your inquiry right now. Please try again or email us directly.'), 503
