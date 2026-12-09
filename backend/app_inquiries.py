@@ -95,12 +95,16 @@ def send_inquiry(fields, form_id, category="app"):
                'subject': f'PGDevHouse {category} inquiry: ' + fields['app']}
     request = Request('https://formspree.io/f/' + form_id,
                       data=json.dumps(payload).encode('utf-8'),
-                      headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+                      headers={'Content-Type': 'application/json',
+                               'Accept': 'application/json',
+                               'Referer': 'https://pgdevhouse.vercel.app/'},
                       method='POST')
     try:
         with build_opener(NoRedirect()).open(request, timeout=10) as response:
             result = json.loads(response.read(65536))
             if not 200 <= response.status < 300 or not isinstance(result, dict) or result.get('ok') is not True:
+                logging.getLogger(__name__).warning(
+                    'Inquiry HTTPS provider did not confirm acceptance (HTTP %s)', response.status)
                 raise InquiryDeliveryError('Provider did not confirm acceptance')
     except HTTPError as exc:
         logging.getLogger(__name__).warning('Inquiry HTTPS provider returned HTTP %s', exc.code)

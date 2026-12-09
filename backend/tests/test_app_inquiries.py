@@ -39,12 +39,14 @@ class InquiryTests(unittest.TestCase):
         with patch('app_inquiries.build_opener') as factory:
             response = factory.return_value.open.return_value.__enter__.return_value
             response.status = 200
-            response.read.return_value = b'{"ok":true}'
+            response.read.return_value = b'{"next":"/thanks","ok":true}'
             send_inquiry(validate_inquiry(self.fields), 'testform')
             request = factory.return_value.open.call_args.args[0]
             self.assertEqual(request.full_url, 'https://formspree.io/f/testform')
             self.assertEqual(request.get_method(), 'POST')
             self.assertEqual(request.get_header('Accept'), 'application/json')
+            self.assertEqual(request.get_header('Content-type'), 'application/json')
+            self.assertEqual(request.get_header('Referer'), 'https://pgdevhouse.vercel.app/')
             payload = json.loads(request.data)
             self.assertEqual(payload['email'], self.fields['email'])
             self.assertEqual(payload['subject'], 'PGDevHouse app inquiry: PicRoulette')
@@ -67,6 +69,20 @@ class InquiryTests(unittest.TestCase):
                 response.read.return_value = body
                 with self.assertRaises(InquiryDeliveryError):
                     send_inquiry(validate_inquiry(self.fields), 'testform')
+
+    def test_book_delivery_matches_confirmed_request(self):
+        with patch('app_inquiries.build_opener') as factory:
+            response = factory.return_value.open.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = b'{"next":"/thanks","ok":true}'
+            fields = validate_inquiry(dict(self.fields, app='Lumen Grove'), 'book')
+            send_inquiry(fields, 'testform', 'book')
+            request = factory.return_value.open.call_args.args[0]
+            self.assertEqual(request.get_header('Referer'), 'https://pgdevhouse.vercel.app/')
+            self.assertEqual(json.loads(request.data), {
+                'name': fields['name'], 'email': fields['email'],
+                'interest': 'Lumen Grove', 'category': 'book',
+                'message': fields['message'], 'subject': 'PGDevHouse book inquiry: Lumen Grove'})
 
     def test_invalid_form_id(self):
         with patch('app_inquiries.build_opener') as factory:
