@@ -1,4 +1,5 @@
 import unittest
+import smtplib
 from unittest.mock import patch
 from app_inquiries import INBOX, InquiryLimiter, build_message, send_inquiry, validate_inquiry
 
@@ -33,12 +34,36 @@ class InquiryTests(unittest.TestCase):
         self.assertEqual(message['Reply-To'], self.fields['email'])
 
     def test_mock_delivery(self):
-        with patch('app_inquiries.smtplib.SMTP_SSL') as factory:
-            smtp=factory.return_value.__enter__.return_value
+        with patch('app_inquiries.smtplib.SMTP') as factory:
+            smtp=factory.return_value
             smtp.send_message.return_value={}
             send_inquiry(validate_inquiry(self.fields), 'test-secret')
+            factory.assert_called_once_with('smtp.gmail.com', 587, timeout=10)
+            self.assertEqual([c[0] for c in smtp.method_calls], ['ehlo', 'starttls', 'ehlo', 'login', 'send_message', 'quit', 'close'])
             smtp.login.assert_called_once_with(INBOX, 'test-secret')
             self.assertEqual(smtp.send_message.call_args.kwargs['to_addrs'], [INBOX])
+
+    def test_tls_failure_does_not_authenticate(self):
+        with patch('app_inquiries.smtplib.SMTP') as factory:
+            smtp = factory.return_value
+            smtp.starttls.side_effect = smtplib.SMTPServerDisconnected('private detail')
+            with self.assertLogs('app_inquiries', level='WARNING') as logs:
+                with self.assertRaises(smtplib.SMTPServerDisconnected):
+                    send_inquiry(validate_inquiry(self.fields), 'test-secret')
+            self.assertIn('stage starttls failed: SMTPServerDisconnected', logs.output[0])
+            self.assertNotIn('private detail', logs.output[0])
+            smtp.login.assert_not_called()
+            smtp.send_message.assert_not_called()
+            smtp.close.assert_called_once()
+
+    def test_quit_failure_after_acceptance_is_not_delivery_failure(self):
+        with patch('app_inquiries.smtplib.SMTP') as factory:
+            smtp = factory.return_value
+            smtp.send_message.return_value = {}
+            smtp.quit.side_effect = smtplib.SMTPServerDisconnected('closed')
+            send_inquiry(validate_inquiry(self.fields), 'test-secret')
+            smtp.send_message.assert_called_once()
+            smtp.close.assert_called_once()
 
     def test_rate_limits(self):
         clock=[0]

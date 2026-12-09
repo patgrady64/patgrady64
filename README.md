@@ -177,3 +177,11 @@ The separate reader chapter and verification patches replace the three private r
 - Readiness checks the registration of both inquiry POST routes, presence of the Gmail app password, and a real read-only `projects.id` query via a separate Supabase client with a four-second PostgREST timeout. Results are cached for 60 seconds per warm process, including failures. No row contents, secret values or upstream error details are exposed. The dashboard links to existing bookstore settings, not a Stripe connectivity check. It does not authenticate with SMTP, send email, verify frontend configuration or check every table; use the live website's forms to verify actual inbox delivery. Public status is not an administrator console. No new dependencies, database writes, migrations or environment variables.
 - Extract the changed-files-only patch at the repository root after the Quiet Rebuild update. Run `cd backend && python -m unittest discover -s tests -v` with the existing backend virtual environment activated, and `python app.py` for local testing. Visit http://localhost:5000/ or the deployed backend's production URL, not the frontend URL. Commit the four changed files and push to GitHub; verify the backend Vercel deployment and submit real test inquiries from the Books and Apps pages.
 - Verification: all 41 backend tests passed, including six new tests using Flask's test client and mocked database checks. Python syntax checks passed. Full application startup with the Supabase/Stripe SDKs, browser rendering, live database connectivity and Gmail delivery were not tested in this environment. No live deployment was performed.
+
+
+### 2026-12-09 — Inquiry SMTP transport troubleshooting
+
+- Use Gmail SMTP port 587 with certificate-validated STARTTLS before authentication instead of implicit TLS on port 465.
+- Log the failed SMTP stage and exception class only; retain fixed recipient, Reply-To, validation and rate limiting.
+- Do not report failure if the message was accepted and only SMTP QUIT fails.
+- Existing `PGDEVHOUSE_INQUIRY_APP_PASSWORD` remains required. Redeploy the backend and verify live inquiry delivery; mock tests do not establish Gmail connectivity.

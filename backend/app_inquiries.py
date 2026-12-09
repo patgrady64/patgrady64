@@ -1,5 +1,6 @@
 """Fixed-recipient Android app inquiries; no bookstore or account access."""
 import json
+import logging
 import os
 import re
 import smtplib
@@ -65,11 +66,39 @@ def build_message(fields, category="app"):
 
 def send_inquiry(fields, password, category="app"):
     message = build_message(fields, category)
-    with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=12, context=ssl.create_default_context()) as smtp:
+    smtp = None
+    stage = 'connect'
+    try:
+        smtp = smtplib.SMTP('smtp.gmail.com', 587, timeout=10)
+        stage = 'ehlo'
+        smtp.ehlo()
+        stage = 'starttls'
+        smtp.starttls(context=ssl.create_default_context())
+        stage = 'secure ehlo'
+        smtp.ehlo()
+        stage = 'authenticate'
         smtp.login(INBOX, password)
+        stage = 'send'
         refused = smtp.send_message(message, from_addr=INBOX, to_addrs=[INBOX])
         if refused:
             raise smtplib.SMTPException('Recipient refused')
+    except (OSError, smtplib.SMTPException) as exc:
+        logging.getLogger(__name__).warning(
+            'Inquiry SMTP stage %s failed: %s', stage, type(exc).__name__)
+        raise
+    else:
+        # The server accepted the message. A failed QUIT must not report
+        # a delivery failure and encourage duplicate submissions.
+        try:
+            smtp.quit()
+        except (OSError, smtplib.SMTPException):
+            pass
+    finally:
+        if smtp is not None:
+            try:
+                smtp.close()
+            except OSError:
+                pass
 
 
 def create_app_inquiries():
