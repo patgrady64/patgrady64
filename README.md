@@ -164,3 +164,9 @@ The separate reader chapter and verification patches replace the three private r
 - Responsive two-column shelves become single-column on mobile. Existing covers, descriptions, prices, preview routes, purchase gating, library, and inquiry form are preserved. No backend, dependency, environment or database changes. Extract the changed-files-only patch into the repository root and run `cd frontend && node --test tests/*.test.js tests/*.node.mjs`, then `npm run build`. Check `/books` on desktop and mobile before pushing.
 
 - Verification: all 30 Node tests passed (including three new shelf tests), and the updated JSX and CSS parsed successfully. Vite production build and browser rendering were not run in this environment; verify locally.
+
+## The Quiet Rebuild — December 9, 2026
+
+- The public Books page keeps Fiction and Nonfiction preview shelves and places No Clean Hands (fiction) and The Quiet Rebuild (nonfiction) side by side in a shared Coming soon section, stacked on small screens. The Quiet Rebuild has a temporary cover, working subtitle The Art of Starting Over, provisional description, and detail page. Neither upcoming book can be purchased or previewed. Station Four is removed from the public catalog and inquiry choices; its original artwork and manuscript are not deleted.
+- The backend inquiry allowlist now accepts The Quiet Rebuild instead of Station Four. Deploy the backend change as well as the frontend; no database, Stripe, dependencies or environment changes are needed. Apply the changed-files-only ZIP at the repository root after the shelf update (the patch also contains the shelf files).
+- Verification: 31 frontend Node tests and 12 backend inquiry tests passed. The production build, live site appearance and email delivery require local/deployed verification.

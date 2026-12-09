@@ -11,7 +11,7 @@ from email.message import EmailMessage
 
 INBOX = 'pgdevhouse@gmail.com'
 APPS = {'SinceWhen', 'PicRoulette', 'DueWhen', 'Multiple apps / General inquiry'}
-BOOKS = {'Lumen Grove', 'No Fixed Address', 'Method Over Magic', 'Station Four', 'No Clean Hands', 'PGDevHouse Fiction Collection', 'General book inquiry'}
+BOOKS = {'Lumen Grove', 'No Fixed Address', 'Method Over Magic', 'The Quiet Rebuild', 'No Clean Hands', 'PGDevHouse Fiction Collection', 'General book inquiry'}
 EMAIL = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\Z")
 
 

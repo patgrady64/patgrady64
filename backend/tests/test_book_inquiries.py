@@ -14,5 +14,8 @@ class BookInquiryTests(unittest.TestCase):
         with self.assertRaises(ValueError): validate_inquiry(self.data)
         with self.assertRaises(ValueError): validate_inquiry(dict(self.data,app='SinceWhen'),'book')
     def test_upcoming_and_collection(self):
-        for title in ['Station Four','No Clean Hands','PGDevHouse Fiction Collection','General book inquiry']:
+        for title in ['The Quiet Rebuild','No Clean Hands','PGDevHouse Fiction Collection','General book inquiry']:
             self.assertEqual(validate_inquiry(dict(self.data,app=title),'book')['app'],title)
+
+    def test_removed_title(self):
+        with self.assertRaises(ValueError): validate_inquiry(dict(self.data,app='Station Four'),'book')
