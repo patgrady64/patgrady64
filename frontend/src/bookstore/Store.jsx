@@ -1,7 +1,7 @@
 import {useEffect,useState,useRef,createContext,useContext} from 'react';
 import {Link,Outlet,useParams,useLocation,useNavigate} from 'react-router-dom';
 import {supabase} from '../supabaseClient';
-import {BOOKS,BUNDLE,PRODUCTS,money,normalizeCart} from './catalog';
+import {BOOKS,BOOK_CATEGORIES,booksByCategory,BUNDLE,PRODUCTS,money,normalizeCart} from './catalog';
 import './store.css';
 import BookInquiry from './BookInquiry';
 const LAUNCH_ENABLED = import.meta.env.VITE_BOOKSTORE_LAUNCH_ENABLED === 'true';
@@ -46,7 +46,35 @@ function Buy({book}){const {add,owned,cart,enabled}=useStore();const inCart=cart
 function BookCard({book}) {
  return <article className="store-card"><Link to={`/books/${book.id}`}><Cover book={book}/></Link><div className="store-copy"><span className="section-kicker">{book.genre}</span><h3><Link to={`/books/${book.id}`}>{book.title}</Link></h3>{book.tagline&&<p className="store-tagline">{book.tagline}</p>}<p>{book.description}</p>{book.coming?<><span className="store-coming-label">Coming soon</span><Link className="button button-secondary" to={`/books/${book.id}`}>About this book</Link></>:<><Link className="preview-link" to={`/books/read/${book.id}/sample`}>Free preview · {book.sample}</Link><Buy book={book}/></>}</div></article>
 }
-export function Bookshop(){const {add,cart,enabled}=useStore();return <><header className="store-intro"><span className="section-kicker">PGDEVHOUSE PUBLISHING</span><h1>Stories worth discovering.</h1><p>Independent fiction and practical nonfiction by Patrick R. Grady. Explore the books and enjoy free previews.</p>{!enabled&&<p className="store-notice">Coming soon — book sales are not open yet. Enjoy our free previews or inquire below.</p>}</header><section aria-labelledby="store-catalog-title"><h2 id="store-catalog-title" className="store-section-title">Explore the bookstore</h2><div className="store-grid">{BOOKS.filter(book=>!book.coming).map(book=><BookCard key={book.id} book={book}/>)}</div></section><section className="store-bundle"><span className="section-kicker">TWO BOOKS · ONE PRICE</span><h2>{BUNDLE.title}</h2><p>Lumen Grove + No Fixed Address. <s>$19.98</s> <strong>$14.99</strong> · Save $4.99.</p>{enabled?<button className="button button-primary" onClick={()=>add(BUNDLE.id)} disabled={cart.includes(BUNDLE.id)}>{cart.includes(BUNDLE.id)?'Added to cart':'Add fiction collection'}</button>:<ComingSoon id={BUNDLE.id}/>}</section><section className="store-upcoming" aria-labelledby="store-upcoming-title"><header><span className="section-kicker">IN DEVELOPMENT</span><h2 id="store-upcoming-title" className="store-section-title">Coming soon</h2><p>A first look at the next stories from PGDevHouse Publishing.</p></header><div className="store-grid">{BOOKS.filter(book=>book.coming).map(book=><BookCard key={book.id} book={book}/>)}</div></section><BookInquiry/></>}
+function FictionBundle(){
+ const {add,cart,enabled}=useStore();
+ return <div className="store-bundle"><span className="section-kicker">TWO BOOKS · ONE PRICE</span><h3>{BUNDLE.title}</h3><p>Lumen Grove + No Fixed Address. <s>$19.98</s> <strong>$14.99</strong> · Save $4.99.</p>{enabled?<button className="button button-primary" onClick={()=>add(BUNDLE.id)} disabled={cart.includes(BUNDLE.id)}>{cart.includes(BUNDLE.id)?'Added to cart':'Add fiction collection'}</button>:<ComingSoon id={BUNDLE.id}/>}</div>;
+}
+function BookCategory({category}){
+ const {preview,upcoming}=booksByCategory(category.id);
+ if(!preview.length&&!upcoming.length)return null;
+ const headingId=`store-${category.id}-title`;
+ return <section className="store-category" aria-labelledby={headingId}>
+  <header className="store-category-header">
+   <h2 id={headingId} className="store-section-title">{category.title}</h2>
+   <p>{category.description}</p>
+  </header>
+  {preview.length>0&&<div className="store-grid store-category-grid">{preview.map(book=><BookCard key={book.id} book={book}/>)}</div>}
+  {category.id==='fiction'&&<FictionBundle/>}
+  {upcoming.length>0&&<section className="store-category-upcoming" aria-labelledby={`${headingId}-upcoming`}>
+   <header><span className="section-kicker">IN DEVELOPMENT</span><h3 id={`${headingId}-upcoming`}>Coming soon</h3></header>
+   <div className="store-grid store-category-grid">{upcoming.map(book=><BookCard key={book.id} book={book}/>)}</div>
+  </section>}
+ </section>;
+}
+export function Bookshop(){
+ const {enabled}=useStore();
+ return <>
+  <header className="store-intro"><span className="section-kicker">PGDEVHOUSE PUBLISHING</span><h1>Stories worth discovering.</h1><p>Independent fiction and practical nonfiction by Patrick R. Grady. Explore the books and enjoy free previews.</p>{!enabled&&<p className="store-notice">Coming soon — book sales are not open yet. Enjoy our free previews or inquire below.</p>}</header>
+  {BOOK_CATEGORIES.map(category=><BookCategory key={category.id} category={category}/>)}
+  <BookInquiry/>
+ </>;
+}
 export function BookDetail(){const {bookId}=useParams();const book=BOOKS.find(b=>b.id===bookId);if(!book)return <p>Book not found. <Link to="/books">Back to books</Link></p>;return <article className="store-detail"><Cover book={book}/><div><Link className="preview-link" to="/books">← Back to bookstore</Link><p className="section-kicker">{book.genre}</p><h1>{book.title}</h1><p>Patrick R. Grady</p>{book.tagline&&<p className="store-tagline">{book.tagline}</p>}<p>{book.description}</p>{book.detail&&<p>{book.detail}</p>}{book.coming?<><span className="store-coming-label">Coming soon</span><p>Currently in development. Release date to be announced.</p></>:<><h2>{money(book.price)}</h2><p>Includes online reading, PDF and EPUB.</p><div className="store-actions"><Link className="button button-secondary" to={`/books/read/${book.id}/sample`}>Read free preview</Link><Buy book={book}/></div><p>Preview: {book.sample}</p></>}</div></article>}
 export function Cart(){const {cart,remove,session,token,enabled,taxEnabled,refundsEnabled}=useStore();const [error,setError]=useState(''),[busy,setBusy]=useState(false);const total=cart.reduce((n,id)=>n+PRODUCTS.find(p=>p.id===id).price,0);async function checkout(){if(!enabled)return;setBusy(true);setError('');try{const d=await api('/checkout',token,{items:cart});window.location.assign(d.url)}catch(e){setError(e.message);setBusy(false)}}return <section className="store-panel"><h1>Your cart</h1>{cart.length?cart.map(id=>{const p=PRODUCTS.find(x=>x.id===id);return <div className="store-line" key={id}><strong>{p.title}</strong><span>{money(p.price)}</span><button onClick={()=>remove(id)}>Remove</button></div>}):<p>Your cart is empty.</p>}<h2>{taxEnabled?'Subtotal':'Total'}: {money(total)}</h2>{taxEnabled&&<p>Applicable taxes are calculated using your billing address at secure checkout.</p>}{refundsEnabled&&<p>Voluntary full refunds may be requested within two minutes of payment, before opening or requesting any full book in the order. Statutory rights and support for defective purchases are unaffected.</p>}{error&&<p role="alert">{error}</p>}{!enabled?<><p>Coming soon — book purchases are not available yet.</p><Link className="button button-secondary" to="/books#book-inquiry">Request more information</Link></>:!session?<Link className="button button-primary" to="/books/account">Sign in to purchase</Link>:<button className="button button-primary" disabled={busy||!cart.length} onClick={checkout}>{busy?'Opening checkout…':'Pay securely with Stripe'}</button>}<p><Link to="/books">Continue shopping</Link></p></section>}
 export function Account(){const {session,enabled}=useStore();const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[signup,setSignup]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);const nav=useNavigate();async function submit(e){e.preventDefault();setBusy(true);setMessage('');try{const result=signup?await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/books/library'}}):await supabase.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(result.data.session)nav('/books/library');else setMessage('Check your email to confirm your account.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}if(session)return <p>Signed in. <Link to="/books/library">My Library</Link> · <Link to="/books/reset-password">Change password</Link></p>;return <form className="store-panel store-account" onSubmit={submit}><h1>{signup?'Create an account':'Sign in'}</h1><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" minLength={signup?8:1} required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="button button-primary" disabled={busy||signup&&!enabled}>{busy?'Please wait…':signup?'Create account':'Sign in'}</button>{enabled&&<button type="button" onClick={()=>{setSignup(!signup);setMessage('')}}>{signup?'Already have an account?':'Create a customer account'}</button>}<Link to="/books/reset-password">Forgot password?</Link>{message&&<p role="status">{message}</p>}</form>}

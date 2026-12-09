@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {BOOKS,PRODUCTS,normalizeCart} from '../src/bookstore/catalog.js';
+import {BOOKS,BOOK_CATEGORIES,booksByCategory,PRODUCTS,normalizeCart} from '../src/bookstore/catalog.js';
 function blocks(id){return JSON.parse(readFileSync(new URL(`../public/bookstore/samples/${id}.json`,import.meta.url),'utf8')).sections.flatMap(s=>s.blocks)}
 test('prices and bundle match the requested USD amounts',()=>{assert.deepEqual(PRODUCTS.map(p=>p.price),[999,999,1499,1499]);assert.deepEqual(normalizeCart(['no-fixed-address','lumen-grove','lumen-grove']),['fiction-collection']);assert.deepEqual(normalizeCart(['station-four','invalid']),[]);assert.equal(BOOKS.find(b=>b.id==='station-four').coming,true)});
 test('Lumen Grove preview contains all seven Part 1 chapters and no Part 2',()=>{const headings=blocks('lumen-grove').filter(b=>b.kind==='heading').map(b=>b.text);assert.equal(headings[0],'PART 1: System Crash');assert.equal(headings.filter(h=>h.startsWith('CHAPTER ')).length,7);assert.equal(headings.filter(h=>h.startsWith('PART ')).length,1);assert.equal(headings.at(-1),'CHAPTER 7: Data Corruption')});
@@ -16,4 +16,23 @@ test('both upcoming novels have covers and spoiler-free blurbs but no price, pre
 test('all five books have existing JPEG cover assets',()=>{
  assert.equal(BOOKS.length,5);
  for(const b of BOOKS){assert.ok(b.cover.endsWith('.jpg'));const image=readFileSync(new URL('../public'+b.cover,import.meta.url));assert.equal(image[0],0xff);assert.equal(image[1],0xd8)}
+});
+
+
+test('all books belong to exactly one fiction or nonfiction shelf',()=>{
+ assert.deepEqual(BOOK_CATEGORIES.map(c=>c.id),['fiction','nonfiction']);
+ const shelves=BOOK_CATEGORIES.flatMap(c=>{const {preview,upcoming}=booksByCategory(c.id);return [...preview,...upcoming]});
+ assert.equal(shelves.length,BOOKS.length);
+ assert.deepEqual(shelves.map(b=>b.id).sort(),BOOKS.map(b=>b.id).sort());
+ assert.equal(new Set(shelves.map(b=>b.id)).size,BOOKS.length);
+});
+test('fiction shelf includes both preview titles and both upcoming novels',()=>{
+ const {preview,upcoming}=booksByCategory('fiction');
+ assert.deepEqual(preview.map(b=>b.id),['lumen-grove','no-fixed-address']);
+ assert.deepEqual(upcoming.map(b=>b.id),['station-four','no-clean-hands']);
+});
+test('nonfiction shelf includes Method Over Magic and no fiction titles or bundle',()=>{
+ const {preview,upcoming}=booksByCategory('nonfiction');
+ assert.deepEqual(preview.map(b=>b.id),['method-over-magic']);
+ assert.deepEqual(upcoming,[]);
 });
