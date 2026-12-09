@@ -549,5 +549,16 @@ app.register_blueprint(create_bookstore(supabase))
 from app_inquiries import create_app_inquiries
 app.register_blueprint(create_app_inquiries())
 
+# Separate short-timeout client for the public, read-only database probe.
+from supabase import ClientOptions
+from backend_status import create_backend_status
+
+def probe_status_database():
+    db = create_client(SUPABASE_URL, SUPABASE_KEY,
+                       options=ClientOptions(postgrest_client_timeout=4))
+    db.table("projects").select("id").limit(1).execute()
+
+app.register_blueprint(create_backend_status(probe_status_database))
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
