@@ -46,7 +46,47 @@ const APPS = [
     details: 'Version 2.4 | Android 7.0+ | 7.9 MB'
   },
   { name: 'SinceWhen', mark: 'SW', theme: 'since', tagline: 'Every milestone matters.', description: 'Keep track of how much time has passed since important moments in your life. From personal milestones to everyday events, SinceWhen makes elapsed time easy to see and helps you look ahead to upcoming dates.' },
-  { name: 'PicRoulette', mark: 'PR', theme: 'pic', tagline: 'Rediscover your memories.', description: 'Bring forgotten photos back into view with randomized photo browsing. Explore your collection, revisit favorites and rediscover memories you might otherwise miss. Album-based and smart photo selection features offer more ways to explore.' },
+  {
+    name: 'PicRoulette Free',
+    slug: 'picroulette',
+    icon: '/apps/picroulette/icon.png',
+    repository: 'https://github.com/patgrady64/PicRoulette-Releases',
+    mark: 'PR',
+    theme: 'pic',
+    tagline: 'Rediscover your photos.',
+    description: 'Bring forgotten photos back into view. Randomly explore your photo library, revisit favorites, create personalized presets and rediscover memories you might otherwise miss.',
+    screenshots: [
+      { src: '/apps/picroulette/home.png', label: 'Personalized photo presets' },
+      { src: '/apps/picroulette/roulette.png', label: 'Rediscover your photos' },
+      { src: '/apps/picroulette/presets.png', label: 'Customize your presets' },
+      { src: '/apps/picroulette/favorites.png', label: 'Built-in photo tools' },
+      { src: '/apps/picroulette/settings.png', label: 'Personalize your experience' },
+    ],
+    features: [
+      'Randomized photo browsing',
+      'Customizable folder presets',
+      'Quick Album Roulette',
+      'Favorites collection',
+      'Smart roulette filters',
+      'Built-in photo gallery and editing tools',
+      'Tap or swipe to advance photos',
+      'Long press to hide or reveal controls',
+      'Custom preset colors and icons',
+      'Customizable interface and themes',
+    ],
+    freeEdition: 'Includes the default Folder and Favorites presets, plus up to three additional folder presets. Advertising is disabled in this initial release. No subscriptions or payments are required.',
+    installation: [
+      'Download the signed APK to your Android device.',
+      'Open the downloaded APK.',
+      'If prompted, allow installation from your browser or file manager.',
+      'Complete installation and open PicRoulette.',
+      'Grant the requested photo access permissions.',
+      'Choose a photo folder and start your first roulette.',
+    ],
+    download: 'https://github.com/patgrady64/PicRoulette-Releases/releases/download/v1.4.0/PicRoulette-Free.apk',
+    release: 'https://github.com/patgrady64/PicRoulette-Releases/releases/tag/v1.4.0',
+    details: 'Version 1.4.0 | Android 10+ | 60.25 MiB'
+  },
   { name: 'DueWhen', mark: 'DW', theme: 'due', tagline: 'Know what is due, and when.', description: 'Keep upcoming bills, recurring payments and important deadlines organized in one place. Track due dates and use reminders to stay on top of what needs your attention.' },
 ];
 const emptyForm = () => ({ name: '', email: '', app: '', message: '', website: '' });
