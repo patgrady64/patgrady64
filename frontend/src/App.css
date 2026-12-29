@@ -230,7 +230,8 @@ button { color: inherit; }
 /* PGDevHouse studio redesign. Shared project card styles remain above. */
 :root { --bg:#090d17; --surface:#101827; --surface-2:#152034; --text:#f1f6ff; --muted:#a3b2c9; --muted-2:#8999b3; --line:rgba(155,183,227,.14); --line-strong:rgba(155,183,227,.3); --accent:#52dafa; --accent-ink:#071c2c; --max-width:1200px; }
 .site-shell { background: radial-gradient(ellipse at 75% 0%,#112445 0%,transparent 40%),var(--bg); }
-.site-header { background:rgba(9,13,23,.94); height:76px; gap:18px; }
+:root { --site-header-height:76px; }
+.site-header { background:rgba(9,13,23,.94); height:var(--site-header-height); gap:18px; }
 .brand-mark { background:linear-gradient(145deg,#2362eb,#37d9ed); color:white; width:40px;height:40px; border-radius:12px; box-shadow:0 4px 20px #2462e42b; }
 .brand-copy strong { font-size:1.05rem; }.brand-copy strong span {color:var(--accent)}.brand-copy small {font-size:.55rem;letter-spacing:.1em;}
 .primary-nav {gap:8px;}.primary-nav a {font-size:.85rem;padding:10px 12px;border-radius:8px;white-space:nowrap;}.primary-nav a.active {color:var(--accent);background:#43b6eb15;}.primary-nav a:hover {background:#a9c3ff0c;}
@@ -246,7 +247,7 @@ button { color: inherit; }
 .primary-nav a[href="/donate"] { display: inline-flex; align-items: center; gap: 6px; }
 .primary-nav a[href="/donate"] svg { color: #ff8eac; }
 .primary-nav a[href="/donate"]:is(:hover, .active) svg { fill: currentColor; }
-@media(max-width:880px){.site-header{height:68px;padding:0 18px}.primary-nav{display:none;position:absolute;top:67px;left:12px;right:12px;background:#101827;padding:10px;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px #0007}.primary-nav.is-open{display:grid;max-height:calc(100dvh - 80px);overflow-y:auto}.menu-button{display:grid}}
+@media(max-width:880px){:root{--site-header-height:68px}.site-header{padding:0 18px}.primary-nav{display:none;position:absolute;top:67px;left:12px;right:12px;background:#101827;padding:10px;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px #0007}.primary-nav.is-open{display:grid;max-height:calc(100dvh - 80px);overflow-y:auto}.menu-button{display:grid}}
 @media(max-width:780px){.studio-hero{grid-template-columns:1fr;min-height:0;padding:48px 0;}.studio-logo{width:min(100%,360px);margin:auto;}.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.destination-card,.destination-card:nth-last-child(-n+2){grid-column:span 1;}.destination-card:last-child{grid-column:span 2;}.page-intro{padding:42px 0 30px;align-items:flex-start;flex-direction:column;}.idle-hero{grid-template-columns:1fr;}.orbit-art{min-height:230px;max-width:400px;width:100%;margin:auto;}.idle-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.library-toolbar{flex-wrap:wrap;}.project-search{width:100%;}}
 @media(max-width:510px){.studio-hero h1{font-size:3.4rem;}.destination-grid,.project-grid,.video-grid,.idle-feature-grid,.project-grid:has(> :nth-child(2):last-child){grid-template-columns:1fr;}.destination-card,.destination-card:last-child{grid-column:span 1;min-height:0;}.destination-card:nth-last-child(-n+2){min-height:0;}.studio-logo{max-width:290px;}.idle-hero{padding:25px 20px;}.idle-copy h1{font-size:3.5rem;}.brand-copy small{display:none;}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.site-shell *{transition:none!important;}}

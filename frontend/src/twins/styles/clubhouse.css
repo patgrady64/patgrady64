@@ -1,0 +1,99 @@
+/* The clubhouse sits below the same sticky header as the rest of the site. */
+.twins-club .sidebar { top: var(--site-header-height); }
+.twins-club .app-shell, .twins-club .main {
+  min-height: calc(100vh - var(--site-header-height));
+  min-height: calc(100dvh - var(--site-header-height));
+}
+.twins-club .main { padding-top: 30px; }
+.twins-club .club-menu-toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: .82rem;
+  font-weight: 700;
+  padding: 0 12px;
+  min-height: 42px;
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .twins-club .mobile-header { top: var(--site-header-height); height: 64px; padding: 0 14px; }
+  .twins-club .sidebar, .twins-club .scrim { top: calc(var(--site-header-height) + 64px); }
+  .twins-club .main { padding-top: 22px; min-height: 0; scroll-margin-top: 64px; }
+}
+@media (max-width: 380px) {
+  .twins-club .mobile-header .brand-icon { display: none; }
+  .twins-club .club-menu-toggle { padding-inline: 8px; }
+}
+
+/* Keep all of the original cover visible, including the title and credits. */
+.twins-club .dreamland-feature {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  background: linear-gradient(115deg, #16253c, #302352);
+  border-color: #554b77;
+  padding: clamp(16px, 2.4vw, 36px);
+  gap: clamp(18px, 2.5vw, 40px);
+  min-height: 0;
+  margin-bottom: 28px;
+}
+.twins-club .dreamland-feature .hero-copy { padding: 0; }
+.twins-club .dreamland-feature h2 { font-size: clamp(2rem, 3.6vw, 3.5rem); }
+.twins-club .dreamland-feature h2 span { display: block; }
+.twins-club .dreamland-feature p { line-height: 1.5; max-width: 39ch; }
+.twins-club .dreamland-feature img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px #080f1a66;
+}
+.twins-club .dreamland-feature:is(:hover, :focus-visible) { border-color: var(--gold); }
+.twins-club .dreamland-feature:is(:hover, :focus-visible) .button { background: #ffe099; }
+@media (max-width: 640px), (min-width: 801px) and (max-width: 970px) {
+  .twins-club .dreamland-feature { display: flex; flex-direction: column-reverse; align-items: stretch; }
+  .twins-club .dreamland-feature h2 span { display: inline; }
+  .twins-club .dreamland-feature p { max-width: none; margin-bottom: 16px; }
+}
+
+/* The comic handles its own panels, keyboard controls and fullscreen mode. */
+.dreamland-reader {
+  height: calc(100vh - var(--site-header-height));
+  height: calc(100dvh - var(--site-header-height));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  color: #fff6db;
+  background: #10132e;
+}
+.dreamland-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: clamp(12px, 3vw, 42px);
+  border-bottom: 1px solid #ffffff24;
+}
+.dreamland-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  text-decoration: none;
+  font-size: .9rem;
+  color: #ffda4c;
+  font-weight: 700;
+}
+.dreamland-toolbar a:hover { text-decoration: underline; }
+.dreamland-toolbar h1 { font-size: .95rem; font-weight: 700; margin: 0; }
+.dreamland-stage { display: grid; place-items: center; min-width: 0; min-height: 0; grid-template: 100% / 100%; }
+.dreamland-stage > * { grid-area: 1 / 1; }
+.dreamland-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 420px) {
+  .dreamland-toolbar h1 { font-size: .79rem; }
+  .dreamland-toolbar a { font-size: .8rem; }
+}
+@media (max-height: 500px) {
+  .dreamland-toolbar a { min-height: 32px; }
+}

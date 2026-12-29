@@ -1,13 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import App, { HomePage, CatalogPage, YouTubePage, IdleVersePage, NotFoundPage } from './App';
+import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
+import App, { SiteHeader, HomePage, CatalogPage, YouTubePage, IdleVersePage, NotFoundPage } from './App';
 import {Store, Bookshop, BookDetail, Cart, Account, Library, Reader, PasswordReset} from './bookstore/Store.jsx';
 import SalesAdmin from './bookstore/SalesAdmin.jsx';
 import DonatePage from './pages/DonatePage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
 import AdminDashboard from './pages/AdminDashboard';
-import TwinsApp from './twins/app/App.jsx';
+import BoysApp from './twins/app/App.jsx';
+import { DreamlandReader, dreamlandPath } from './twins/components/Dreamland.jsx';
 import './index.css';
 import {supabase} from './supabaseClient';
 
@@ -25,7 +26,10 @@ const router = createBrowserRouter([
     { path: '*', element: <NotFoundPage /> },
   ] },
   { path: '/admin', element: <AdminDashboard /> },
-  { path: '/twins/*', element: <TwinsApp /> },
+  { path: '/boys', element: <><SiteHeader /><Outlet /></>, children: [
+    { path: dreamlandPath, element: <DreamlandReader /> },
+    { path: '*', element: <BoysApp /> },
+  ] },
 ]);
 // Capture recovery redirects even when the email opens the home page.
 // Do not call another Supabase auth method inside this callback.

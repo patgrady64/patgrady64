@@ -43,6 +43,7 @@ test('YouTube formats, shorts and invalid URLs',()=>{
 });
 test('Vercel rewrites cover all non-root public routes and admin without catching the API',()=>{
   const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
-  for(const path of ['/youtube','/books','/apps','/idleverse','/admin','/twins','/twins/:path*']) assert.ok(config.rewrites.some(r=>r.source===path&&r.destination==='/index.html'),path);
+  for(const path of ['/youtube','/books','/apps','/idleverse','/admin','/boys','/boys/:path*']) assert.ok(config.rewrites.some(r=>r.source===path&&r.destination==='/index.html'),path);
+  assert.ok(!config.rewrites.some(r=>r.source==='/twins'||r.source.startsWith('/twins/')));
   assert.ok(config.rewrites.every(r=>!r.source.startsWith('/api')&&r.source!=='/:path*'));
 });

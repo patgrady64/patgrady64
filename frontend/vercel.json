@@ -29,11 +29,11 @@
       "destination": "/index.html"
     },
     {
-      "source": "/twins",
+      "source": "/boys",
       "destination": "/index.html"
     },
     {
-      "source": "/twins/:path*",
+      "source": "/boys/:path*",
       "destination": "/index.html"
     },
     {

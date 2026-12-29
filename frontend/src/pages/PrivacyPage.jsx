@@ -68,7 +68,7 @@ export default function PrivacyPage() {
             <li>Supabase can store authentication/session tokens to keep you signed in.</li>
             <li>Bookstore carts are stored locally, with separate guest and signed-in cart scopes.</li>
             <li>The online reader remembers reading position, font size and theme on the current browser.</li>
-            <li>The Impossible Adventures Club saves completed activity identifiers in the current browser, not a separate online child account.</li>
+            <li>The Impossible Adventures Club saves completed activities in your browser. Escape from Dreamland also saves the current page and puzzle progress in this tab for the duration of your session.</li>
           </ul>
           <p>You can clear site data or block cookies and storage through your browser settings. This may sign you out or remove saved carts, reading settings and adventure progress. Clearing local storage does not delete messages, accounts or orders held on our servers or by providers. Third-party websites and infrastructure may use their own cookies or related technologies.</p>
         </section>

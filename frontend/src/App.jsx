@@ -13,10 +13,10 @@ const SECTIONS = [
   { to:'/apps', label:'Apps', kicker:'01 / SOFTWARE', description:'Explore SinceWhen, PicRoulette and DueWhen, our independent Android apps.', icon:Code2, tone:'cyan' },
   { to:'/books', label:'Books', kicker:'02 / WRITING', description:'Fiction, workbooks and stories in development.', icon:BookOpen, tone:'gold' },
   { to:'/youtube', label:'YouTube', kicker:'03 / VIDEO', description:'Browse the video archive and discover something new to watch.', icon:Play, tone:'red' },
-  { to:'/twins', label:'Twins', kicker:'04 / ADVENTURE', description:'The Impossible Adventures Club: comics, secret codes, drawing and detective missions.', icon:Compass, tone:'green' },
+  { to:'/boys', label:'Boys', kicker:'04 / ADVENTURE', description:'Play Escape from Dreamland, crack secret codes and solve mysteries in the Impossible Adventures Club.', icon:Compass, tone:'green' },
   { to:'/idleverse', label:'IdleVerse', kicker:'05 / PLAY & DISCOVERY', description:'A universe of possibilities for learning, playing, creating and exploring.', icon:Star, tone:'purple' },
 ];
-const NAV = [['/','Home'],['/youtube','YouTube'],['/books','Books'],['/apps','Apps'],['/twins','Twins'],['/idleverse','IdleVerse'],['/donate','Donate']];
+const NAV = [['/','Home'],['/youtube','YouTube'],['/books','Books'],['/apps','Apps'],['/boys','Boys'],['/idleverse','IdleVerse'],['/donate','Donate']];
 const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 function useFeed(path) {
   const [state, setState] = useState({ data:[], loading:true, error:false });
@@ -62,9 +62,35 @@ function SectionCard({section}) {
   const Icon=section.icon;
   return <Link to={section.to} className={`destination-card tone-${section.tone}`}><span className="destination-kicker">{section.kicker}</span><span className="destination-icon"><Icon size={30}/></span><h2>{section.label}</h2><p>{section.description}</p><span className="destination-link">Explore <ArrowUpRight size={18}/></span></Link>;
 }
+export function SiteHeader() {
+  const [mobileNavOpen,setMobileNavOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const closeOutside = event => {
+      if (!event.target.closest('.site-header')) setMobileNavOpen(false);
+    };
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [mobileNavOpen]);
+  return (
+    <header className="site-header"><Link className="brand-lockup" to="/" onClick={()=>setMobileNavOpen(false)}><span className="brand-mark">PG</span><span className="brand-copy"><strong>PG<span>Dev</span>House</strong><small>INDEPENDENT CREATIVE STUDIO</small></span></Link>
+      <nav className={`primary-nav ${mobileNavOpen?'is-open':''}`} aria-label="Primary navigation">{NAV.map(([to,label])=><NavLink key={to} to={to} end={to==='/'} onClick={()=>setMobileNavOpen(false)}>
+        {to === '/donate' && <Heart size={15} aria-hidden="true" />}{label}
+      </NavLink>)}</nav>
+      <div className="header-actions"><a className="icon-link" href={SOCIAL.github} target="_blank" rel="noreferrer" aria-label="PGDevHouse on GitHub"><FontAwesomeIcon icon={faGithub}/></a><button className="menu-button" type="button" aria-label="Toggle site navigation" aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(v=>!v)}>{mobileNavOpen?<X size={22}/>:<Menu size={22}/>}</button></div>
+    </header>
+  );
+}
+
 export default function App() {
   const location = useLocation();
-  const [mobileNavOpen,setMobileNavOpen] = useState(false);
   useEffect(()=>{
     const pathname = location.pathname.replace(/\/$/, '') || '/';
     const name=pathname==='/privacy'?'Privacy Notice':NAV.find(([path])=>path===pathname)?.[1];
@@ -73,12 +99,7 @@ export default function App() {
   },[location.pathname,location.hash]);
   return <div className="site-shell">
     <a className="site-skip" href="#site-content">Skip to content</a>
-    <header className="site-header"><Link className="brand-lockup" to="/" onClick={()=>setMobileNavOpen(false)}><span className="brand-mark">PG</span><span className="brand-copy"><strong>PG<span>Dev</span>House</strong><small>INDEPENDENT CREATIVE STUDIO</small></span></Link>
-      <nav className={`primary-nav ${mobileNavOpen?'is-open':''}`} aria-label="Primary navigation">{NAV.map(([to,label])=><NavLink key={to} to={to} end={to==='/'} onClick={()=>setMobileNavOpen(false)}>
-        {to === '/donate' && <Heart size={15} aria-hidden="true" />}{label}
-      </NavLink>)}</nav>
-      <div className="header-actions"><a className="icon-link" href={SOCIAL.github} target="_blank" rel="noreferrer" aria-label="PGDevHouse on GitHub"><FontAwesomeIcon icon={faGithub}/></a><button className="menu-button" type="button" aria-label="Toggle navigation" aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(v=>!v)}>{mobileNavOpen?<X size={22}/>:<Menu size={22}/>}</button></div>
-    </header>
+    <SiteHeader />
     <main id="site-content"><Outlet/></main>
     <footer className="site-footer"><div><strong>PGDevHouse</strong><span>Created by Patrick R. Grady</span></div><div className="footer-meta"><Link to="/donate">Donate</Link><a href={SOCIAL.github} target="_blank" rel="noreferrer">GitHub</a><a href={SOCIAL.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={SOCIAL.youtube} target="_blank" rel="noreferrer">YouTube</a><Link to="/privacy">Privacy Notice</Link><Link to="/admin">Admin</Link></div></footer>
   </div>;
