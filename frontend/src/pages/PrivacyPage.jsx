@@ -14,6 +14,7 @@ const providers = [
   ['Supabase', 'Database hosting, authentication, account records and access to purchased books.', 'https://supabase.com/privacy'],
   ['Formspree', 'Processing and forwarding book and app inquiries, including submission archives.', 'https://formspree.io/legal/privacy-policy/'],
   ['Google (Gmail and YouTube)', 'Email correspondence and video thumbnails or videos when you use the video library.', 'https://policies.google.com/privacy'],
+  ['PayPal', 'Optional donations through an external PayPal.Me link.', 'https://www.paypal.com/us/legalhub/paypal/privacy-full'],
   ['Stripe', 'Hosted checkout, payment processing, tax and refunds when bookstore purchases are enabled.', 'https://stripe.com/privacy'],
 ];
 export default function PrivacyPage() {
@@ -26,7 +27,7 @@ export default function PrivacyPage() {
       <span className="section-kicker">PGDEVHOUSE / WEBSITE PRIVACY</span>
       <h1 id="privacy-title">Privacy notice.</h1>
       <p>How PGDevHouse handles information when you explore our website, contact us or use our bookstore.</p>
-      <p className="privacy-date">Last updated: <time dateTime="2026-12-09">December 9, 2026</time></p>
+      <p className="privacy-date">Last updated: <time dateTime="2026-12-29">December 29, 2026</time></p>
     </header>
     <div className="privacy-layout">
       <nav className="privacy-index" aria-label="Privacy notice contents">
@@ -35,7 +36,7 @@ export default function PrivacyPage() {
       </nav>
       <div className="privacy-content">
         <section id="scope"><h2>1. Who we are</h2>
-          <p>PGDevHouse is an independent creative studio operated by Patrick R. Grady. This notice applies to the PGDevHouse website at pgdevhouse.vercel.app and the backend that supports it. It covers the Books, Apps, YouTube and Impossible Adventures Club areas, and the IdleVerse information page. Separate downloadable apps and independently hosted services may have their own privacy notices.</p>
+          <p>PGDevHouse is an independent creative studio operated by Patrick R. Grady. This notice applies to the PGDevHouse website at pgdevhouse.vercel.app and the backend that supports it. It covers the Books, Apps, YouTube and Impossible Adventures Club areas, and the IdleVerse and Donate pages. Separate downloadable apps and independently hosted services may have their own privacy notices.</p>
           <p>Questions about this notice or your information can be sent to <a href="mailto:pgdevhouse@gmail.com">pgdevhouse@gmail.com</a>.</p>
         </section>
         <section id="information"><h2>2. Information we collect</h2>
@@ -44,6 +45,7 @@ export default function PrivacyPage() {
             <li><strong>Inquiries:</strong> your name, email address, selected book or app, and message. If you email us directly, we receive your email address and correspondence.</li>
             <li><strong>Accounts:</strong> your email address, account identifier and authentication/session information if you use the bookstore account features. Supabase handles password authentication and recovery.</li>
             <li><strong>Transactions:</strong> when purchases are enabled, order identifiers, account identifiers, purchased titles, amounts, currency, payment and refund status. Stripe collects payment details and required billing information through its hosted checkout; the PGDevHouse checkout does not directly collect your full card number or security code.</li>
+            <li><strong>Donations:</strong> When you follow a PayPal.Me link, PayPal handles the payment on its site. PayPal may share your name, the amount and other transaction details with the recipient. Our Donate page does not collect card or bank details.</li>
             <li><strong>Technical information:</strong> IP addresses, request times, requested URLs, browser or device details and error information may be processed by our hosting and infrastructure providers. Formspree may process request addresses and other technical information for spam prevention.</li>
             <li><strong>Browser preferences:</strong> cart contents, reading position, reader appearance and clubhouse activity progress are saved locally in your browser as described below.</li>
           </ul>

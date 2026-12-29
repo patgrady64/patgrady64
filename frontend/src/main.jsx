@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App, { HomePage, CatalogPage, YouTubePage, IdleVersePage, NotFoundPage } from './App';
 import {Store, Bookshop, BookDetail, Cart, Account, Library, Reader, PasswordReset} from './bookstore/Store.jsx';
 import SalesAdmin from './bookstore/SalesAdmin.jsx';
+import DonatePage from './pages/DonatePage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
 import AdminDashboard from './pages/AdminDashboard';
 import TwinsApp from './twins/app/App.jsx';
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
     ] },
     { path: 'apps', element: <CatalogPage key="apps" /> },
     { path: 'idleverse', element: <IdleVersePage /> },
+    { path: 'donate', element: <DonatePage /> },
     { path: 'privacy', element: <PrivacyPage /> },
     { path: '*', element: <NotFoundPage /> },
   ] },
