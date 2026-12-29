@@ -1,5 +1,5 @@
 import { submitInquiry } from '../site/inquiry.js';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import './AndroidApps.css';
 import AppProduct from './AppProduct.jsx';
 
@@ -73,9 +73,13 @@ export default function AndroidApps() {
   return <>
     <section className="page-intro"><div><span className="section-kicker">01 / ANDROID APPS</span><h1>Apps for everyday life.</h1><p>Independent Android applications from PGDevHouse, designed to make your everyday routines a little simpler.</p></div></section>
     <section className="android-showcase" aria-label="Android applications">
-      {APPS.map(app => app.screenshots ? <AppProduct key={app.name} app={app} onInquiry={chooseApp} /> : <article className={`android-app-card android-${app.theme}`} key={app.name}>
+      {[...APPS.filter(app => app.download), ...APPS.filter(app => !app.download)].map((app, index, apps) => <Fragment key={app.name}>
+        {!app.download && (index === 0 || apps[index - 1].download) && (
+          <h2 className="coming-soon-heading">Coming Soon...</h2>
+        )}
+        {app.screenshots ? <AppProduct key={app.name} app={app} onInquiry={chooseApp} /> : <article className={`android-app-card android-${app.theme}`} key={app.name}>
         <div className="android-app-art" aria-hidden="true"><span>{app.mark}</span></div>
-        <div className="android-app-copy"><span className="section-kicker">{app.download ? "FREE DOWNLOAD" : "COMING SOON..."}</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p>
+        <div className="android-app-copy"><span className="section-kicker">{app.download ? "FREE DOWNLOAD" : "ANDROID APP"}</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p>
         {app.download && <>
           <p><strong>{app.details}</strong></p>
           <a className="button button-primary" href={app.download}>Download Free APK</a>
@@ -83,7 +87,7 @@ export default function AndroidApps() {
           <p>To install, open the downloaded APK on your Android device and allow installation from your download source if prompted.</p>
           <p><a href={app.release}>View release notes</a></p>
         </>}<a className="button button-secondary" href="#app-inquiry" onClick={() => chooseApp(app.name)}>More information</a></div>
-      </article>)}
+      </article>}</Fragment>)}
     </section>
     <section id="app-inquiry" className="android-inquiry" aria-labelledby="app-inquiry-heading">
       <div className="android-inquiry-intro"><span className="section-kicker">GET IN TOUCH</span><h2 id="app-inquiry-heading">Want more information?</h2><p>Fill out the form to ask about an app, availability, features or future updates. Your message is delivered to PGDevHouse through our contact service.</p><p>Prefer email? <a href="mailto:pgdevhouse@gmail.com">pgdevhouse@gmail.com</a></p></div>

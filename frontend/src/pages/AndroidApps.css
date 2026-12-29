@@ -25,3 +25,14 @@
 .android-inquiry-notice.success{color:#8ee4ae}.android-inquiry-notice.error{color:#ffb3b3}
 @media(max-width:850px){.android-showcase{grid-template-columns:1fr}.android-app-card{display:grid;grid-template-columns:140px minmax(0,1fr)}.android-app-art{min-height:100%}.android-inquiry{grid-template-columns:1fr;gap:20px}}
 @media(max-width:480px){.android-app-card{display:flex}.android-app-art{min-height:125px}.android-app-copy{padding:20px}}
+
+
+.coming-soon-heading {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 32px 0 8px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 700;
+}
