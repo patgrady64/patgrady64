@@ -45,7 +45,6 @@ const APPS = [
     release: 'https://github.com/patgrady64/SilentSignal/releases/tag/v2.4',
     details: 'Version 2.4 | Android 7.0+ | 7.9 MB'
   },
-  { name: 'SinceWhen', mark: 'SW', theme: 'since', tagline: 'Every milestone matters.', description: 'Keep track of how much time has passed since important moments in your life. From personal milestones to everyday events, SinceWhen makes elapsed time easy to see and helps you look ahead to upcoming dates.' },
   {
     name: 'PicRoulette Free',
     slug: 'picroulette',
@@ -87,6 +86,42 @@ const APPS = [
     release: 'https://github.com/patgrady64/PicRoulette-Releases/releases/tag/v1.4.0',
     details: 'Version 1.4.0 | Android 10+ | 60.25 MiB'
   },
+  {
+    name: 'SinceWhen',
+    slug: 'sincewhen',
+    icon: '/apps/sincewhen/icon.png',
+    repository: 'https://github.com/patgrady64/SinceWhen',
+    mark: 'SW',
+    theme: 'since',
+    tagline: 'Every milestone matters.',
+    description: 'How long since you adopted your dog? How many days until your next vacation? Keep past milestones and live countdowns together, and see upcoming dates on your home screen.',
+    screenshots: [
+      { src: '/apps/sincewhen/home.webp', label: 'Milestones and countdowns' },
+      { src: '/apps/sincewhen/moment-editor.webp', label: 'Event name and date' },
+      { src: '/apps/sincewhen/widget.webp', label: 'Upcoming Moments widget' },
+      { src: '/apps/sincewhen/themes.webp', label: 'Color themes' },
+    ],
+    features: [
+      'See elapsed time in years, months and days, plus the total number of days.',
+      'Count down to birthdays, trips and other future dates.',
+      'Choose a date or calculate one by adding or subtracting years, months and days.',
+      'Drag moments into the order you want.',
+      'See upcoming moments in an Android home screen widget.',
+      'Choose a color theme.',
+      'Add selected future moments to Google Calendar and review duplicates.',
+      'Export your moments to a backup file and restore them later.',
+    ],
+    freeEdition: 'Track as many moments as you like. All features are free, with no ads or Pro upgrade.',
+    installation: [
+      'Download SinceWhen.apk on a device running Android 8.0 or later.',
+      'Open the APK and follow the Android installation prompts.',
+      'Open SinceWhen and tap + to add a name and date, then tap Save.',
+      'To add upcoming moments to Google Calendar, open Settings and choose Add to Google Calendar. Calendar access is optional.',
+    ],
+    download: 'https://github.com/patgrady64/SinceWhen/releases/download/v1.0/SinceWhen.apk',
+    release: 'https://github.com/patgrady64/SinceWhen/releases/tag/v1.0',
+    details: 'Version 1.0 | Android 8.0+ | 11.19 MiB'
+  },
   { name: 'DueWhen', mark: 'DW', theme: 'due', tagline: 'Know what is due, and when.', description: 'Keep upcoming bills, recurring payments and important deadlines organized in one place. Track due dates and use reminders to stay on top of what needs your attention.' },
 ];
 const emptyForm = () => ({ name: '', email: '', app: '', message: '', website: '' });
@@ -118,7 +153,9 @@ export default function AndroidApps() {
           <h2 className="coming-soon-heading">Coming Soon...</h2>
         )}
         {app.screenshots ? <AppProduct key={app.name} app={app} onInquiry={chooseApp} /> : <article className={`android-app-card android-${app.theme}`} key={app.name}>
-        <div className="android-app-art" aria-hidden="true"><span>{app.mark}</span></div>
+        <div className="android-app-art" aria-hidden="true">
+          {app.icon ? <img className="product-icon" src={app.icon} alt="" /> : <span>{app.mark}</span>}
+        </div>
         <div className="android-app-copy"><span className="section-kicker">{app.download ? "FREE DOWNLOAD" : "ANDROID APP"}</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p>
         {app.download && <>
           <p><strong>{app.details}</strong></p>
