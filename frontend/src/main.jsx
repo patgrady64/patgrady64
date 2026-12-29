@@ -27,6 +27,7 @@ const router = createBrowserRouter([
   ] },
   { path: '/admin', element: <AdminDashboard /> },
   { path: '/boys', element: <><SiteHeader /><Outlet /></>, children: [
+    { index: true, element: <BoysApp /> },
     { path: dreamlandPath, element: <DreamlandReader /> },
     { path: '*', element: <BoysApp /> },
   ] },

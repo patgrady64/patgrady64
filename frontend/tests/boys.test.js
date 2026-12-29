@@ -19,6 +19,12 @@ test('Boys uses the primary site menu and keeps the original saved activities', 
   assert.match(club, /\/boys\/read\/discovery-demo\/1/);
 });
 
+test('the exact /boys URL mounts the dashboard under the site header', () => {
+  const children = router.split("path: '/boys',")[1]?.split(']')[0] ?? '';
+  assert.match(children, /\{\s*index:\s*true,\s*element:\s*<BoysApp\s*\/>/);
+  assert.match(club, /<Route index element=\{<Dashboard\b/);
+});
+
 test('headquarters and library open the same full-screen-capable comic reader', () => {
   for (const source of [club, library]) assert.match(source, /<DreamlandFeature\s*\/>/);
   assert.ok(comic.includes('to={`/boys/${dreamlandPath}`}'));
