@@ -99,6 +99,7 @@ const APPS = [
       { src: '/apps/sincewhen/home.webp', label: 'Milestones and countdowns' },
       { src: '/apps/sincewhen/moment-editor.webp', label: 'Event name and date' },
       { src: '/apps/sincewhen/widget.webp', label: 'Upcoming Moments widget' },
+      { src: '/apps/sincewhen/settings.webp', label: 'Settings' },
       { src: '/apps/sincewhen/themes.webp', label: 'Color themes' },
     ],
     features: [
