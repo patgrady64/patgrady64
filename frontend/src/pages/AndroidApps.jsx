@@ -1,10 +1,42 @@
 import { submitInquiry } from '../site/inquiry.js';
 import { useState } from 'react';
 import './AndroidApps.css';
+import AppProduct from './AppProduct.jsx';
 
 const APPS = [
   {
     name: 'SilentSignal Free',
+    slug: 'silentsignal',
+    icon: '/apps/silentsignal/icon.png',
+    repository: 'https://github.com/patgrady64/SilentSignal',
+    screenshots: [
+      { src: '/apps/silentsignal/alarm-notes.png', label: 'Alarm notes' },
+      { src: '/apps/silentsignal/home.png', label: 'Alarms and timers' },
+      { src: '/apps/silentsignal/alarm-editor.png', label: 'Alarm scheduling' },
+      { src: '/apps/silentsignal/vibration-settings.png', label: 'Vibration settings' },
+    ],
+    features: [
+      'Vibration-only alarms and timers',
+      'Recurring alarms by day of week',
+      'Live countdowns',
+      'Custom vibration patterns',
+      'Adjustable vibration pulse length',
+      'Custom snooze duration',
+      'Automatic snooze',
+      'Alarm notes and reminders',
+      'Reorderable alarm and timer cards',
+      'Dark interface',
+    ],
+    freeEdition: 'Save up to three alarms and timers combined. No subscriptions or payments are required.',
+    installation: [
+      'Download the signed APK to your Android device.',
+      'Open the downloaded APK.',
+      'If prompted, allow installation from your browser or file manager.',
+      'Complete installation and open SilentSignal.',
+      'Grant the requested alarm and notification permissions.',
+      'Create an alarm or timer and test the vibration settings.',
+    ],
+
     mark: 'SS',
     theme: 'due',
     tagline: 'Feel the alert. Skip the noise.',
@@ -41,9 +73,9 @@ export default function AndroidApps() {
   return <>
     <section className="page-intro"><div><span className="section-kicker">01 / ANDROID APPS</span><h1>Apps for everyday life.</h1><p>Independent Android applications from PGDevHouse, designed to make your everyday routines a little simpler.</p></div></section>
     <section className="android-showcase" aria-label="Android applications">
-      {APPS.map(app => <article className={`android-app-card android-${app.theme}`} key={app.name}>
+      {APPS.map(app => app.screenshots ? <AppProduct key={app.name} app={app} onInquiry={chooseApp} /> : <article className={`android-app-card android-${app.theme}`} key={app.name}>
         <div className="android-app-art" aria-hidden="true"><span>{app.mark}</span></div>
-        <div className="android-app-copy"><span className="section-kicker">{app.download ? "FREE DOWNLOAD" : "ANDROID APP"}</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p>
+        <div className="android-app-copy"><span className="section-kicker">{app.download ? "FREE DOWNLOAD" : "COMING SOON..."}</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p>
         {app.download && <>
           <p><strong>{app.details}</strong></p>
           <a className="button button-primary" href={app.download}>Download Free APK</a>
