@@ -3,6 +3,16 @@ import { useState } from 'react';
 import './AndroidApps.css';
 
 const APPS = [
+  {
+    name: 'SilentSignal Free',
+    mark: 'SS',
+    theme: 'due',
+    tagline: 'Feel the alert. Skip the noise.',
+    description: 'Customizable vibration-only alarms and timers with recurring schedules, live countdowns, adjustable vibration patterns, custom snooze and alarm notes. Save up to three alarms and timers completely free.',
+    download: 'https://github.com/patgrady64/SilentSignal/releases/download/v2.4/SilentSignal-Free.apk',
+    release: 'https://github.com/patgrady64/SilentSignal/releases/tag/v2.4',
+    details: 'Version 2.4 | Android 7.0+ | 7.9 MB'
+  },
   { name: 'SinceWhen', mark: 'SW', theme: 'since', tagline: 'Every milestone matters.', description: 'Keep track of how much time has passed since important moments in your life. From personal milestones to everyday events, SinceWhen makes elapsed time easy to see and helps you look ahead to upcoming dates.' },
   { name: 'PicRoulette', mark: 'PR', theme: 'pic', tagline: 'Rediscover your memories.', description: 'Bring forgotten photos back into view with randomized photo browsing. Explore your collection, revisit favorites and rediscover memories you might otherwise miss. Album-based and smart photo selection features offer more ways to explore.' },
   { name: 'DueWhen', mark: 'DW', theme: 'due', tagline: 'Know what is due, and when.', description: 'Keep upcoming bills, recurring payments and important deadlines organized in one place. Track due dates and use reminders to stay on top of what needs your attention.' },
@@ -33,7 +43,14 @@ export default function AndroidApps() {
     <section className="android-showcase" aria-label="Android applications">
       {APPS.map(app => <article className={`android-app-card android-${app.theme}`} key={app.name}>
         <div className="android-app-art" aria-hidden="true"><span>{app.mark}</span></div>
-        <div className="android-app-copy"><span className="section-kicker">ANDROID APP</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p><a className="button button-secondary" href="#app-inquiry" onClick={() => chooseApp(app.name)}>More information</a></div>
+        <div className="android-app-copy"><span className="section-kicker">{app.download ? "FREE DOWNLOAD" : "ANDROID APP"}</span><h2>{app.name}</h2><strong>{app.tagline}</strong><p>{app.description}</p>
+        {app.download && <>
+          <p><strong>{app.details}</strong></p>
+          <a className="button button-primary" href={app.download}>Download Free APK</a>
+          <p>Free forever. No subscriptions or payments.</p>
+          <p>To install, open the downloaded APK on your Android device and allow installation from your download source if prompted.</p>
+          <p><a href={app.release}>View release notes</a></p>
+        </>}<a className="button button-secondary" href="#app-inquiry" onClick={() => chooseApp(app.name)}>More information</a></div>
       </article>)}
     </section>
     <section id="app-inquiry" className="android-inquiry" aria-labelledby="app-inquiry-heading">
