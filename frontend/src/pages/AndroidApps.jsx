@@ -45,9 +45,9 @@ const APPS = [
     theme: 'due',
     tagline: 'Vibration first. Sound when you need it.',
     description: 'Set a quiet wake-up with custom vibrations, recurring schedules and live countdowns. Choose how many snoozes trigger a backup beep, or leave sound off. Revisit saved notes even after dismissing an alarm.',
-    download: 'https://github.com/patgrady64/SilentSignal/releases/download/v2.5.0/SilentSignal-Free.apk',
-    release: 'https://github.com/patgrady64/SilentSignal/releases/tag/v2.5.0',
-    details: 'Version 2.5.0 | Android 7.0+'
+    download: 'https://github.com/patgrady64/SilentSignal/releases/download/v2.6.4/SilentSignal-Free.apk',
+    release: 'https://github.com/patgrady64/SilentSignal/releases/tag/v2.6.4',
+    details: 'Version 2.6.4 | Android 7.0+'
   },
   {
     name: 'PicRoulette Free',

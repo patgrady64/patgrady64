@@ -48,12 +48,12 @@ test('Vercel rewrites cover all non-root public routes and admin without catchin
   assert.ok(config.rewrites.every(r=>!r.source.startsWith('/api')&&r.source!=='/:path*'));
 });
 
-test('SilentSignal Free links both buttons to the same signed v2.5.0 release', () => {
+test('SilentSignal Free links both buttons to the same signed v2.6.4 release', () => {
   const card = fs.readFileSync(new URL('../src/pages/AndroidApps.jsx', import.meta.url), 'utf8')
     .split("name: 'SilentSignal Free'")[1].split("name: 'PicRoulette Free'")[0];
   const releases = 'https://github.com/patgrady64/SilentSignal/releases';
-  assert.ok(card.includes(releases + '/download/v2.5.0/SilentSignal-Free.apk'));
-  assert.ok(card.includes(releases + '/tag/v2.5.0'));
+  assert.ok(card.includes(releases + '/download/v2.6.4/SilentSignal-Free.apk'));
+  assert.ok(card.includes(releases + '/tag/v2.6.4'));
   assert.match(card, /Version 2\.5\.0/);
   assert.match(card, /Optional emergency sound/);
   assert.match(card, /restore earlier versions/);
