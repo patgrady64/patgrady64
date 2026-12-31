@@ -66,6 +66,7 @@ const APPS = [
       { src: '/apps/picroulette/settings.png', label: 'Personalize your experience' },
     ],
     features: [
+      'Interactive tutorial and step-by-step setup guides',
       'Randomized photo browsing',
       'Customizable folder presets',
       'Quick Album Roulette',
@@ -86,9 +87,9 @@ const APPS = [
       'Grant the requested photo access permissions.',
       'Choose a photo folder and start your first roulette.',
     ],
-    download: 'https://github.com/patgrady64/PicRoulette-Releases/releases/download/v1.4.0/PicRoulette-Free.apk',
-    release: 'https://github.com/patgrady64/PicRoulette-Releases/releases/tag/v1.4.0',
-    details: 'Version 1.4.0 | Android 10+ | 60.25 MiB'
+    download: 'https://github.com/patgrady64/PicRoulette-Releases/releases/download/v1.4.1/PicRoulette-Free.apk',
+    release: 'https://github.com/patgrady64/PicRoulette-Releases/releases/tag/v1.4.1',
+    details: 'Version 1.4.1 | Android 10+ | 60.30 MiB'
   },
   {
     name: 'SinceWhen',
