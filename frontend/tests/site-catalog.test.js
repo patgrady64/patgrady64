@@ -54,7 +54,7 @@ test('SilentSignal Free links both buttons to the same signed v2.6.4 release', (
   const releases = 'https://github.com/patgrady64/SilentSignal/releases';
   assert.ok(card.includes(releases + '/download/v2.6.4/SilentSignal-Free.apk'));
   assert.ok(card.includes(releases + '/tag/v2.6.4'));
-  assert.match(card, /Version 2\.5\.0/);
+  assert.match(card, /Version 2\.6\.4/);
   assert.match(card, /Optional emergency sound/);
   assert.match(card, /restore earlier versions/);
   assert.doesNotMatch(card, /vibration-only|7\.9 MB|app-debug\.apk/i);
